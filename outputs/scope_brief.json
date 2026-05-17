@@ -32,12 +32,12 @@
       "description": "Existing utility/back-bar area with stone/plaster walls; no staff showers installed.",
       "observations": [
         "back utility area of Paris wine bar — pre-renovation",
-        "The room contains shelves with dishes and bottles.",
-        "A hanging rack with clothes is present.",
-        "There is electronic equipment on the shelves.",
-        "The area appears to be narrow with a utility layout.",
-        "Stone and plaster walls are visible.",
-        "There is a white cabinet or small sink area on the left side."
+        "Multiple wine bottles and crates are visible.",
+        "There is a wooden counter or table with various items, including glassware and a laptop.",
+        "A refrigerator and a large machine are present against one wall.",
+        "The area appears narrow and elongated.",
+        "There is a small sink area with a countertop and various items.",
+        "Light is present via a recessed ceiling light."
       ],
       "provenance": {
         "modality": "photo",
@@ -104,12 +104,12 @@
     "description": "Existing utility/back-bar area with stone/plaster walls; no staff showers installed.",
     "observations": [
       "back utility area of Paris wine bar — pre-renovation",
-      "The room contains shelves with dishes and bottles.",
-      "A hanging rack with clothes is present.",
-      "There is electronic equipment on the shelves.",
-      "The area appears to be narrow with a utility layout.",
-      "Stone and plaster walls are visible.",
-      "There is a white cabinet or small sink area on the left side."
+      "Multiple wine bottles and crates are visible.",
+      "There is a wooden counter or table with various items, including glassware and a laptop.",
+      "A refrigerator and a large machine are present against one wall.",
+      "The area appears narrow and elongated.",
+      "There is a small sink area with a countertop and various items.",
+      "Light is present via a recessed ceiling light."
     ],
     "provenance": {
       "modality": "photo",
@@ -997,7 +997,7 @@
   },
   "extraction_metadata": {
     "schema_version": "0.1.0",
-    "extracted_at": "2026-05-17T19:22:15.075372Z",
+    "extracted_at": "2026-05-17T19:34:09.518424Z",
     "extractors_used": [
       "french_rules_v1",
       "drawing_pass1_geometry_v1",

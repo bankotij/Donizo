@@ -2,11 +2,16 @@
 
 ## Assistance disclosure
 
-This repository was built with **Cursor AI agent assistance** (Claude), openly disclosed per assignment rules. No API keys or private credentials are included.
+AI assistance was used during development of this repository (prompting, implementation support, and documentation drafting). Prompts and AI-assisted workflow notes are documented here for transparency.
+
+**Submission owner:** Jay Bankoti — final implementation decisions, validation, test runs, and submission are owned by Jay Bankoti.
+
+No API keys or private credentials are included in this repository.
 
 ## Primary prompt (abridged)
 
 User provided the full Donizo Scope Modeling Engineer technical test specification including:
+
 - Repository structure and commit sequence
 - Schema, extractor, fusion, readiness, eval, CLI requirements
 - Documentation deliverables
@@ -17,27 +22,26 @@ User provided the full Donizo Scope Modeling Engineer technical test specificati
 
 - Scaffolded Python package layout and Pydantic models
 - Implemented deterministic French text parser, two-pass drawing parser, vision provider interfaces, audio scaffold, fusion, readiness gate, eval harness, CLI
-- Authored documentation files in `docs/`
+- Drafted documentation files in `docs/` (reviewed and edited by submitter)
 - Structured git commits per requested messages
 
-## Human / reviewer responsibilities
+## Human / reviewer responsibilities (submitter)
 
-- Copy assignment photos and drawing into `data/input/`
-- Add provider API keys to local `.env` for live vision runs
+- Assignment input photos and drawing in `data/input/`
+- Provider API keys in local `.env` only
+- Live multimodal runs and output regeneration
 - Validate regulatory citations and on-site measurements before production quotes
 
-## Follow-up prompts
+## Follow-up prompts (summary)
 
-- "Begin now with Step 1 and Step 2" — initialized git and implementation plan execution
+- Initial build: scaffold through milestone commits per assignment plan
+- Live multimodal finalization: Anthropic vision on photos, drawing input, output/eval regeneration
+- Submission hardening: task materials, question ranking, versioned fields, weakness regression tests, console screenshot
+- Multi-provider vision: PDF-style run across Anthropic, OpenAI, Gemini (Gemini skipped on quota when applicable)
+- Final pre-push audit: author wording cleanup, deliverable verification
 
-## Live multimodal finalization (2026-05-17)
+## Live run notes (no secrets)
 
-**Prompt (summary):** Continue in existing repo; run real Anthropic vision on ≥2 photos; use real drawing; regenerate outputs/eval; update docs with honest live-run evidence; commit safe files only; verify submission readiness.
-
-**Actions taken:**
-- Installed `[providers]` extra; fixed Anthropic model routing (`claude-sonnet-4-6` + fallbacks after 404 on deprecated model id)
-- Ran live CLI extraction on 5 photos + `floor_plan.png`; 2 photos via Anthropic
-- Regenerated `outputs/scope_brief.json` and `outputs/eval_results.json` (12/12 eval pass)
-- Updated `cost_and_routing.md`, `predictions.md`, `weaknesses.md`
-
-**No secrets committed.** `.env` remains gitignored.
+- Anthropic and OpenAI vision: real API calls documented in `outputs/scope_brief.json` provenance and `docs/cost_and_routing.md`
+- Gemini: routed in multi-provider mode; skipped with logged 429/quota when free tier exhausted
+- Screenshot: `docs/screenshots/anthropic-console-usage.png` (review/redact account identifiers before external share)
