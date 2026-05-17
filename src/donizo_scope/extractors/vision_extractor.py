@@ -264,13 +264,54 @@ def _parse_vision_json(
     )
 
 
+_PROVIDER_KEY_ENV: dict[str, str] = {
+    "anthropic": "ANTHROPIC_API_KEY",
+    "openai": "OPENAI_API_KEY",
+    "gemini": "GOOGLE_API_KEY",
+}
+
+
+def _provider_has_key(provider: BaseVisionProvider) -> bool:
+    env = _PROVIDER_KEY_ENV.get(provider.name)
+    if not env:
+        return True
+    key = os.environ.get(env, "")
+    return bool(key.strip())
+
+
+def list_available_providers(
+    providers: list[BaseVisionProvider] | None = None,
+    *,
+    require_env_keys: bool = True,
+) -> list[BaseVisionProvider]:
+    """Vision providers to run (keyed defaults, or full injected list for tests)."""
+    pool = providers or [
+        AnthropicVisionProvider(),
+        OpenAIVisionProvider(),
+        GeminiVisionProvider(),
+    ]
+    if not require_env_keys:
+        return pool
+    return [p for p in pool if _provider_has_key(p)]
+
+
+def use_multi_provider_mode() -> bool:
+    """PDF-style: run every available provider when enabled (default true)."""
+    forced = os.environ.get("DONIZO_VISION_PROVIDER", "").strip().lower()
+    if forced:
+        return False
+    flag = os.environ.get("DONIZO_VISION_MULTI_PROVIDER", "true").lower()
+    return flag in ("1", "true", "yes")
+
+
 class VisionExtractor:
-    """Select first available provider and analyze up to max_photos."""
+    """Single- or multi-provider vision extraction."""
 
     def __init__(
         self,
         providers: list[BaseVisionProvider] | None = None,
         max_photos: int = 2,
+        multi_provider: bool | None = None,
     ) -> None:
         self._providers = providers or [
             AnthropicVisionProvider(),
@@ -278,35 +319,50 @@ class VisionExtractor:
             GeminiVisionProvider(),
         ]
         self._max_photos = max_photos
+        self._multi_provider = (
+            multi_provider if multi_provider is not None else use_multi_provider_mode()
+        )
+        # Injected provider list (tests): do not require env keys on mock providers
+        self._require_env_keys = providers is None
+        self.last_provider_errors: list[str] = []
+
+    def _available_providers(self) -> list[BaseVisionProvider]:
+        return list_available_providers(
+            self._providers, require_env_keys=self._require_env_keys
+        )
 
     def _select_provider(self) -> BaseVisionProvider:
-        last_err: Exception | None = None
-        for p in self._providers:
-            try:
-                key_checks = {
-                    "anthropic": "ANTHROPIC_API_KEY",
-                    "openai": "OPENAI_API_KEY",
-                    "gemini": "GOOGLE_API_KEY",
-                }
-                env = key_checks.get(p.name)
-                if env and not os.environ.get(env):
-                    continue
-                return p
-            except Exception as e:
-                last_err = e
-        raise MissingAPIKey(
-            "vision",
-            "ANTHROPIC_API_KEY or OPENAI_API_KEY or GOOGLE_API_KEY",
-        ) from last_err
+        forced = os.environ.get("DONIZO_VISION_PROVIDER", "").strip().lower()
+        available = self._available_providers()
+        if forced:
+            for p in self._providers:
+                if p.name == forced:
+                    if self._require_env_keys and not _provider_has_key(p):
+                        env = _PROVIDER_KEY_ENV.get(forced, f"{forced.upper()}_API_KEY")
+                        raise MissingAPIKey(forced, env)
+                    return p
+            raise ProviderUnavailable(f"Unknown DONIZO_VISION_PROVIDER={forced}")
+        if not available:
+            raise MissingAPIKey(
+                "vision",
+                "ANTHROPIC_API_KEY or OPENAI_API_KEY or GOOGLE_API_KEY",
+            )
+        return available[0]
 
-    def extract_from_directory(self, photos_dir: Path) -> list[VisionObservation]:
+    def _list_photos(self, photos_dir: Path) -> list[Path]:
         if not photos_dir.is_dir():
             return []
-        photos = sorted(
+        return sorted(
             p
             for p in photos_dir.iterdir()
             if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}
         )[: self._max_photos]
+
+    def extract_from_directory(self, photos_dir: Path) -> list[VisionObservation]:
+        if self._multi_provider:
+            return self.extract_from_directory_multi(photos_dir)
+
+        photos = self._list_photos(photos_dir)
         if not photos:
             return []
 
@@ -317,10 +373,42 @@ class VisionExtractor:
             results.append(provider.analyze_photo(photo, photo_id))
         return results
 
+    def extract_from_directory_multi(self, photos_dir: Path) -> list[VisionObservation]:
+        """
+        PDF-style multi-provider: each photo is analyzed by every provider with a key.
+        Preserves per-provider provenance (extractor_id suffix).
+        """
+        photos = self._list_photos(photos_dir)
+        if not photos:
+            return []
+
+        available = self._available_providers()
+        if not available:
+            raise MissingAPIKey(
+                "vision",
+                "ANTHROPIC_API_KEY or OPENAI_API_KEY or GOOGLE_API_KEY",
+            )
+
+        results: list[VisionObservation] = []
+        errors: list[str] = []
+        for photo in photos:
+            photo_id = photo.stem
+            for provider in available:
+                try:
+                    results.append(provider.analyze_photo(photo, photo_id))
+                except Exception as e:
+                    err_msg = f"{provider.name}/{photo_id}: {type(e).__name__}: {e}"
+                    errors.append(err_msg)
+        self.last_provider_errors = errors
+        if not results and errors:
+            raise ProviderUnavailable("; ".join(errors[:3]))
+        return results
+
 
 def fixture_vision_observation(
     photo_id: str = "fixture_photo",
     drain_visible: bool | None = False,
+    provider: str = "fixture",
 ) -> VisionObservation:
     """Test fixture only — not used in production CLI path."""
     return VisionObservation(
@@ -336,7 +424,7 @@ def fixture_vision_observation(
         provenance=Provenance(
             modality=ModalitySource.PHOTO,
             capture_id=photo_id,
-            extractor_id=f"{VISION_EXTRACTOR_ID}:fixture",
+            extractor_id=f"{VISION_EXTRACTOR_ID}:{provider}",
             confidence=0.55,
             notes="test fixture",
         ),

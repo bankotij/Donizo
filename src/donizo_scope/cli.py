@@ -13,7 +13,11 @@ from donizo_scope.evals import run_eval, write_eval_results
 from donizo_scope.extractors.audio_extractor import AudioExtractor, MockTranscriber
 from donizo_scope.extractors.drawing_parser import find_drawing_file, parse_drawing
 from donizo_scope.extractors.text_extractor import load_and_extract
-from donizo_scope.extractors.vision_extractor import MissingAPIKey, VisionExtractor
+from donizo_scope.extractors.vision_extractor import (
+    MissingAPIKey,
+    VisionExtractor,
+    use_multi_provider_mode,
+)
 from donizo_scope.fusion import fuse_observations
 from donizo_scope.readiness import apply_readiness
 
@@ -57,11 +61,31 @@ def run_extraction(
     )
     if use_vision:
         try:
+            multi = use_multi_provider_mode()
             extractor = VisionExtractor(max_photos=max_photos)
             vision_obs = extractor.extract_from_directory(photos_dir)
-            provider = vision_obs[0].provenance.extractor_id.split(":")[-1] if vision_obs else "unknown"
-            ids = ", ".join(v.photo_id for v in vision_obs)
-            typer.echo(f"✓ Vision extraction ({provider}): {len(vision_obs)} photo(s) [{ids}]")
+            for err in extractor.last_provider_errors:
+                typer.echo(f"⚠ Vision provider skipped: {err[:200]}", err=True)
+            if vision_obs:
+                providers_used = sorted(
+                    {
+                        v.provenance.extractor_id.split(":")[-1]
+                        for v in vision_obs
+                    }
+                )
+                photo_ids = sorted({v.photo_id for v in vision_obs})
+                if multi and len(providers_used) > 1:
+                    mode = "multi"
+                elif multi and extractor.last_provider_errors:
+                    mode = f"multi (partial — {', '.join(providers_used)} only)"
+                else:
+                    mode = providers_used[0]
+                typer.echo(
+                    f"✓ Vision extraction ({mode}): {len(vision_obs)} observation(s) "
+                    f"from [{', '.join(providers_used)}] — photos [{', '.join(photo_ids)}]"
+                )
+            else:
+                typer.echo("⚠ Vision returned no observations", err=True)
         except MissingAPIKey as e:
             typer.echo(f"⚠ Vision skipped: {e}", err=True)
         except Exception as e:

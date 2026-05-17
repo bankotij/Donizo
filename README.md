@@ -53,6 +53,8 @@ pip install -e ".[providers]"
 | `GEMINI_VISION_MODEL` | Default `gemini-2.0-flash` |
 | `DONIZO_DEMO_AUDIO` | `true` to include mock voice note |
 | `DONIZO_VISION_MAX_PHOTOS` | Max photos per run (default 2) |
+| `DONIZO_VISION_MULTI_PROVIDER` | `true` (default): run **every** provider that has a key on each photo |
+| `DONIZO_VISION_PROVIDER` | Force one provider (`anthropic` / `openai` / `gemini`); disables multi |
 
 **Without keys:** text + drawing fusion runs; vision skipped with warning.
 

@@ -40,6 +40,44 @@ def _q_id(prefix: str, idx: int) -> str:
     return f"{prefix}_{idx:03d}"
 
 
+def _record_cross_provider_vision_conflicts(
+    vision: list[VisionObservation],
+    conflicts: list[ConflictRecord],
+) -> None:
+    """When multiple providers analyze the same photo, preserve drain_visible disagreements."""
+    from collections import defaultdict
+
+    by_photo: dict[str, list[VisionObservation]] = defaultdict(list)
+    for v in vision:
+        by_photo[v.photo_id].append(v)
+
+    for photo_id, obs_list in by_photo.items():
+        if len(obs_list) < 2:
+            continue
+        labeled = [o for o in obs_list if o.drain_visible is not None]
+        if len(labeled) < 2:
+            continue
+        values = {o.drain_visible for o in labeled}
+        if len(values) <= 1:
+            continue
+        conflicts.append(
+            ConflictRecord(
+                field_path=f"drainage.visibility.{photo_id}",
+                values=[str(v) for v in sorted(values, key=lambda x: str(x))],
+                evidences=[
+                    Evidence(
+                        field_path=f"drainage.visibility.{photo_id}",
+                        value=o.drain_visible,
+                        provenance=o.provenance,
+                    )
+                    for o in labeled
+                ],
+                pricing_impact="medium",
+                resolution_notes="Vision providers disagree on drain visibility for the same photo.",
+            )
+        )
+
+
 def _vision_drain_visibility_blocks(vision: list[VisionObservation]) -> bool:
     """
     Block pricing on photo-only 'no drain visible' only when no photo shows a drain
@@ -223,6 +261,8 @@ def fuse_observations(
                     resolution_notes="Drawing suggests drain; photo does not confirm — site visit required.",
                 )
             )
+
+    _record_cross_provider_vision_conflicts(vision, conflicts)
 
     if drainage and not drainage.evacuation_location_known:
         clarifying.append(

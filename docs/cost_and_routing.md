@@ -21,10 +21,13 @@
 |------|--------|
 | Provider used | **Anthropic** (`claude-sonnet-4-6` after fallback from deprecated env model id) |
 | Photos processed | **2** (`photo_01.png`, `photo_02.png`) via `DONIZO_VISION_MAX_PHOTOS=2` |
-| OpenAI / Gemini | Skipped (no keys in `.env`) |
+| Multi-provider mode | `DONIZO_VISION_MULTI_PROVIDER=true` — each photo × each keyed provider |
+| OpenAI | Skipped if no `OPENAI_API_KEY` |
+| Gemini | Runs when `GOOGLE_API_KEY` set (alongside Anthropic in multi mode); skipped with warning if quota/429 |
 | Drawing | `data/input/drawing/floor_plan.png` loaded (pass-1/2; OCR not wired) |
 | Est. cost per Anthropic vision call | ~€0.02–0.04 (2–3k input tokens + image; Sonnet-tier) |
-| **This run (2 photos)** | ~€0.04–0.08 total vision |
+| **Routine (2 photos, 1 provider)** | ~€0.04–0.08 total vision |
+| **Multi (2 photos × 2 providers)** | ~€0.08–0.16 total vision |
 | Latency | ~53s for 2 photos (sequential API calls) |
 | Outcome | `ready_for_pricing=false`, `ready_for_preliminary_pricing=true`; must-have blocker on drainage visibility (photo_02: no floor drain visible) |
 
