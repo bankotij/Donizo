@@ -1,0 +1,263 @@
+"""Vision extractor with real provider implementations."""
+
+from __future__ import annotations
+
+import base64
+import json
+import os
+from abc import ABC, abstractmethod
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+from donizo_scope.constants import VISION_EXTRACTOR_ID
+from donizo_scope.provenance import ModalitySource, Provenance
+from donizo_scope.schema import VisionObservation
+
+
+class ProviderError(Exception):
+    """Base provider error."""
+
+
+class MissingAPIKey(ProviderError):
+    def __init__(self, provider: str, env_var: str) -> None:
+        super().__init__(f"{provider}: set {env_var} or skip vision extraction")
+        self.provider = provider
+        self.env_var = env_var
+
+
+class ProviderUnavailable(ProviderError):
+    pass
+
+
+class BaseVisionProvider(ABC):
+    name: str
+
+    @abstractmethod
+    def analyze_photo(self, photo_path: Path, photo_id: str) -> VisionObservation: ...
+
+
+def _encode_image(path: Path) -> tuple[str, str]:
+    suffix = path.suffix.lower().lstrip(".")
+    media = "jpeg" if suffix in ("jpg", "jpeg") else suffix or "jpeg"
+    data = base64.standard_b64encode(path.read_bytes()).decode("ascii")
+    return media, data
+
+
+VISION_PROMPT = """Analyze this renovation site photo for a Paris wine bar utility/back area shower project.
+Return JSON with keys: observations (list of strings), existing_space_type, wall_surfaces (list),
+floor_type, drain_visible (bool or null), obstructions (list), access_constraints (list), uncertainties (list).
+Do not invent facts not visible. Flag uncertainty explicitly."""
+
+
+class AnthropicVisionProvider(BaseVisionProvider):
+    name = "anthropic"
+
+    def __init__(self) -> None:
+        self._api_key = os.environ.get("ANTHROPIC_API_KEY")
+        self._model = os.environ.get("ANTHROPIC_VISION_MODEL", "claude-sonnet-4-20250514")
+
+    def analyze_photo(self, photo_path: Path, photo_id: str) -> VisionObservation:
+        if not self._api_key:
+            raise MissingAPIKey("anthropic", "ANTHROPIC_API_KEY")
+        try:
+            import anthropic
+        except ImportError as e:
+            raise ProviderUnavailable("anthropic SDK not installed; pip install anthropic") from e
+
+        media_type, data = _encode_image(photo_path)
+        client = anthropic.Anthropic(api_key=self._api_key)
+        message = client.messages.create(
+            model=self._model,
+            max_tokens=1024,
+            messages=[
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "image",
+                            "source": {
+                                "type": "base64",
+                                "media_type": f"image/{media_type}",
+                                "data": data,
+                            },
+                        },
+                        {"type": "text", "text": VISION_PROMPT},
+                    ],
+                }
+            ],
+        )
+        text = message.content[0].text if message.content else "{}"
+        return _parse_vision_json(text, photo_id, self.name, 0.75)
+
+
+class OpenAIVisionProvider(BaseVisionProvider):
+    name = "openai"
+
+    def __init__(self) -> None:
+        self._api_key = os.environ.get("OPENAI_API_KEY")
+        self._model = os.environ.get("OPENAI_VISION_MODEL", "gpt-4o")
+
+    def analyze_photo(self, photo_path: Path, photo_id: str) -> VisionObservation:
+        if not self._api_key:
+            raise MissingAPIKey("openai", "OPENAI_API_KEY")
+        try:
+            from openai import OpenAI
+        except ImportError as e:
+            raise ProviderUnavailable("openai SDK not installed") from e
+
+        media_type, data = _encode_image(photo_path)
+        client = OpenAI(api_key=self._api_key)
+        response = client.chat.completions.create(
+            model=self._model,
+            messages=[
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": VISION_PROMPT},
+                        {
+                            "type": "image_url",
+                            "image_url": {"url": f"data:image/{media_type};base64,{data}"},
+                        },
+                    ],
+                }
+            ],
+            response_format={"type": "json_object"},
+        )
+        text = response.choices[0].message.content or "{}"
+        return _parse_vision_json(text, photo_id, self.name, 0.72)
+
+
+class GeminiVisionProvider(BaseVisionProvider):
+    name = "gemini"
+
+    def __init__(self) -> None:
+        self._api_key = os.environ.get("GOOGLE_API_KEY")
+        self._model = os.environ.get("GEMINI_VISION_MODEL", "gemini-2.0-flash")
+
+    def analyze_photo(self, photo_path: Path, photo_id: str) -> VisionObservation:
+        if not self._api_key:
+            raise MissingAPIKey("gemini", "GOOGLE_API_KEY")
+        try:
+            from google import genai
+            from google.genai import types
+        except ImportError as e:
+            raise ProviderUnavailable("google-genai not installed") from e
+
+        client = genai.Client(api_key=self._api_key)
+        uploaded = client.files.upload(file=str(photo_path))
+        response = client.models.generate_content(
+            model=self._model,
+            contents=[VISION_PROMPT, uploaded],
+            config=types.GenerateContentConfig(response_mime_type="application/json"),
+        )
+        text = response.text or "{}"
+        return _parse_vision_json(text, photo_id, self.name, 0.70)
+
+
+def _parse_vision_json(
+    raw: str, photo_id: str, provider: str, confidence: float
+) -> VisionObservation:
+    try:
+        # strip markdown fences if present
+        cleaned = raw.strip()
+        if cleaned.startswith("```"):
+            cleaned = cleaned.split("\n", 1)[-1].rsplit("```", 1)[0]
+        payload: dict[str, Any] = json.loads(cleaned)
+    except json.JSONDecodeError:
+        payload = {"observations": [raw[:500]], "uncertainties": ["failed to parse structured JSON"]}
+
+    return VisionObservation(
+        photo_id=photo_id,
+        observations=payload.get("observations", []),
+        existing_space_type=payload.get("existing_space_type"),
+        wall_surfaces=payload.get("wall_surfaces", []),
+        floor_type=payload.get("floor_type"),
+        drain_visible=payload.get("drain_visible"),
+        obstructions=payload.get("obstructions", []),
+        access_constraints=payload.get("access_constraints", []),
+        uncertainties=payload.get("uncertainties", []),
+        provenance=Provenance(
+            modality=ModalitySource.PHOTO,
+            capture_id=photo_id,
+            extractor_id=f"{VISION_EXTRACTOR_ID}:{provider}",
+            confidence=confidence,
+        ),
+    )
+
+
+class VisionExtractor:
+    """Select first available provider and analyze up to max_photos."""
+
+    def __init__(
+        self,
+        providers: list[BaseVisionProvider] | None = None,
+        max_photos: int = 2,
+    ) -> None:
+        self._providers = providers or [
+            AnthropicVisionProvider(),
+            OpenAIVisionProvider(),
+            GeminiVisionProvider(),
+        ]
+        self._max_photos = max_photos
+
+    def _select_provider(self) -> BaseVisionProvider:
+        last_err: Exception | None = None
+        for p in self._providers:
+            try:
+                key_checks = {
+                    "anthropic": "ANTHROPIC_API_KEY",
+                    "openai": "OPENAI_API_KEY",
+                    "gemini": "GOOGLE_API_KEY",
+                }
+                env = key_checks.get(p.name)
+                if env and not os.environ.get(env):
+                    continue
+                return p
+            except Exception as e:
+                last_err = e
+        raise MissingAPIKey(
+            "vision",
+            "ANTHROPIC_API_KEY or OPENAI_API_KEY or GOOGLE_API_KEY",
+        ) from last_err
+
+    def extract_from_directory(self, photos_dir: Path) -> list[VisionObservation]:
+        if not photos_dir.is_dir():
+            return []
+        photos = sorted(
+            p
+            for p in photos_dir.iterdir()
+            if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}
+        )[: self._max_photos]
+        if not photos:
+            return []
+
+        provider = self._select_provider()
+        results: list[VisionObservation] = []
+        for photo in photos:
+            photo_id = photo.stem
+            results.append(provider.analyze_photo(photo, photo_id))
+        return results
+
+
+def fixture_vision_observation(photo_id: str = "fixture_photo") -> VisionObservation:
+    """Test fixture only — not used in production CLI path."""
+    return VisionObservation(
+        photo_id=photo_id,
+        observations=["stone wall visible", "utility shelving", "no floor drain visible"],
+        existing_space_type="back utility / storage area",
+        wall_surfaces=["stone", "painted plaster"],
+        floor_type="tile or sealed concrete — uncertain",
+        drain_visible=False,
+        obstructions=["shelving", "equipment"],
+        access_constraints=["narrow access via bar back corridor"],
+        uncertainties=["drain location not visible in frame"],
+        provenance=Provenance(
+            modality=ModalitySource.PHOTO,
+            capture_id=photo_id,
+            extractor_id=f"{VISION_EXTRACTOR_ID}:fixture",
+            confidence=0.55,
+            notes="test fixture",
+        ),
+    )
