@@ -207,6 +207,31 @@ def _sanitize_observations(items: list[Any]) -> list[str]:
     return out
 
 
+def _coerce_optional_string(value: Any) -> str | None:
+    """Normalize provider JSON when a scalar field is returned as object/list."""
+    if value is None:
+        return None
+    if isinstance(value, str):
+        text = value.strip()
+        return text or None
+    if isinstance(value, dict):
+        parts = [f"{k}: {v}" for k, v in value.items() if v is not None]
+        return "; ".join(parts)[:500] if parts else None
+    if isinstance(value, list):
+        return "; ".join(str(x) for x in value if x)[:500] or None
+    return str(value)[:500]
+
+
+def _coerce_string_list(value: Any) -> list[str]:
+    if not value:
+        return []
+    if isinstance(value, list):
+        return [str(x)[:400] for x in value if x is not None]
+    if isinstance(value, dict):
+        return [f"{k}: {v}"[:400] for k, v in value.items()]
+    return [str(value)[:400]]
+
+
 def _parse_vision_json(
     raw: str, photo_id: str, provider: str, confidence: float
 ) -> VisionObservation:
@@ -223,13 +248,13 @@ def _parse_vision_json(
     return VisionObservation(
         photo_id=photo_id,
         observations=observations,
-        existing_space_type=payload.get("existing_space_type"),
-        wall_surfaces=payload.get("wall_surfaces", []),
-        floor_type=payload.get("floor_type"),
+        existing_space_type=_coerce_optional_string(payload.get("existing_space_type")),
+        wall_surfaces=_coerce_string_list(payload.get("wall_surfaces", [])),
+        floor_type=_coerce_optional_string(payload.get("floor_type")),
         drain_visible=payload.get("drain_visible"),
-        obstructions=payload.get("obstructions", []),
-        access_constraints=payload.get("access_constraints", []),
-        uncertainties=payload.get("uncertainties", []),
+        obstructions=_coerce_string_list(payload.get("obstructions", [])),
+        access_constraints=_coerce_string_list(payload.get("access_constraints", [])),
+        uncertainties=_coerce_string_list(payload.get("uncertainties", [])),
         provenance=Provenance(
             modality=ModalitySource.PHOTO,
             capture_id=photo_id,
