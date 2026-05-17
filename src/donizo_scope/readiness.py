@@ -18,62 +18,81 @@ def evaluate_pricing_readiness(brief: ScopeBrief) -> PricingReadiness:
         if not passed:
             blockers.append(f"{cid}: {desc}")
 
+    is_facade = brief.job_category.value == "facade_renovation" or brief.facade_scope is not None
+
     # Job type known
-    job_ok = bool(
-        brief.shower_spec
-        and brief.shower_spec.job_type_label
-        and "douche" in brief.shower_spec.job_type_label.lower()
-    )
-    add("job_type_known", "Job type identified (staff showers / douches vestiaires)", job_ok)
+    if is_facade:
+        job_ok = bool(brief.facade_scope and brief.facade_scope.surface_description)
+        add("job_type_known", "Job type identified (facade ravalement)", job_ok)
+    else:
+        job_ok = bool(
+            brief.shower_spec
+            and brief.shower_spec.job_type_label
+            and "douche" in brief.shower_spec.job_type_label.lower()
+        )
+        add("job_type_known", "Job type identified (staff showers / douches vestiaires)", job_ok)
 
-    # Shower count
-    count_ok = bool(brief.shower_spec and brief.shower_spec.shower_count is not None)
-    add(
-        "shower_count_known",
-        "Number of showers known",
-        count_ok,
-        str(brief.shower_spec.shower_count) if brief.shower_spec else None,
-    )
+    if is_facade:
+        count_ok = brief.facade_scope is not None and brief.facade_scope.room_count == 0
+        add("interior_scope_n/a", "Facade job: no interior room count required", count_ok)
+    else:
+        count_ok = bool(brief.shower_spec and brief.shower_spec.shower_count is not None)
+        add(
+            "shower_count_known",
+            "Number of showers known",
+            count_ok,
+            str(brief.shower_spec.shower_count) if brief.shower_spec else None,
+        )
 
-    # Water heater scope
-    wh_ok = bool(
-        brief.water_heater
-        and brief.water_heater.installation_required is not None
-        and brief.water_heater.connection_required is not None
-    )
-    add("water_heater_scope_known", "Water heater install and connection scope known", wh_ok)
+    if not is_facade:
+        wh_ok = bool(
+            brief.water_heater
+            and brief.water_heater.installation_required is not None
+            and brief.water_heater.connection_required is not None
+        )
+        add("water_heater_scope_known", "Water heater install and connection scope known", wh_ok)
 
-    # Drainage question or assumption present
-    drain_q = any(
-        "drain" in q.question.lower()
-        or "évacuation" in q.question.lower()
-        or "evacuation" in q.question.lower()
-        for q in brief.clarifying_questions
-    )
-    drain_ok = bool(
-        brief.drainage
-        and (brief.drainage.drain_diameter_mm or drain_q or brief.drainage.wall_opening_required)
-    )
-    add(
-        "drainage_addressed",
-        "Drainage diameter or access question/assumption present",
-        drain_ok,
-    )
+    if is_facade:
+        scaffold_ok = bool(brief.facade_scope and brief.facade_scope.scaffolding_required is not None)
+        add("scaffolding_scope_known", "Scaffolding requirement documented", scaffold_ok)
+    else:
+        drain_q = any(
+            "drain" in q.question.lower()
+            or "évacuation" in q.question.lower()
+            or "evacuation" in q.question.lower()
+            for q in brief.clarifying_questions
+        )
+        drain_ok = bool(
+            brief.drainage
+            and (brief.drainage.drain_diameter_mm or drain_q or brief.drainage.wall_opening_required)
+        )
+        add(
+            "drainage_addressed",
+            "Drainage diameter or access question/assumption present",
+            drain_ok,
+        )
 
-    # Partition height
-    part_ok = bool(brief.partition_wall and brief.partition_wall.height_m is not None)
-    add("partition_height_known", "Partition wall height known", part_ok)
+    if not is_facade:
+        part_ok = bool(brief.partition_wall and brief.partition_wall.height_m is not None)
+        add("partition_height_known", "Partition wall height known", part_ok)
 
-    # Dimensions or blocking question
-    dims_ok = bool(brief.measurements) or any(
-        "dimension" in q.question.lower() or "mesure" in q.question.lower()
-        for q in brief.clarifying_questions
-    )
-    add(
-        "dimensions_or_question",
-        "Sufficient dimensions for area estimate OR measurement question raised",
-        dims_ok,
-    )
+    if is_facade:
+        surface_ok = bool(brief.facade_scope and brief.facade_scope.surface_description)
+        add(
+            "facade_surface_described",
+            "Facade surface scope described for quantification",
+            surface_ok,
+        )
+    else:
+        dims_ok = bool(brief.measurements) or any(
+            "dimension" in q.question.lower() or "mesure" in q.question.lower()
+            for q in brief.clarifying_questions
+        )
+        add(
+            "dimensions_or_question",
+            "Sufficient dimensions for area estimate OR measurement question raised",
+            dims_ok,
+        )
 
     # Regulatory / TVA
     reg_ok = bool(
