@@ -15,6 +15,21 @@
 
 **Edge job total:** ~€1.20–1.80 (3-model vision vote + drawing VLM).
 
+## Live run (2026-05-17)
+
+| Item | Value |
+|------|--------|
+| Provider used | **Anthropic** (`claude-sonnet-4-6` after fallback from deprecated env model id) |
+| Photos processed | **2** (`photo_01.png`, `photo_02.png`) via `DONIZO_VISION_MAX_PHOTOS=2` |
+| OpenAI / Gemini | Skipped (no keys in `.env`) |
+| Drawing | `data/input/drawing/floor_plan.png` loaded (pass-1/2; OCR not wired) |
+| Est. cost per Anthropic vision call | ~€0.02–0.04 (2–3k input tokens + image; Sonnet-tier) |
+| **This run (2 photos)** | ~€0.04–0.08 total vision |
+| Latency | ~53s for 2 photos (sequential API calls) |
+| Outcome | `ready_for_pricing=false`, `ready_for_preliminary_pricing=true`; must-have blocker on drainage visibility (photo_02: no floor drain visible) |
+
+**Run notes:** Initial `ANTHROPIC_VISION_MODEL=claude-sonnet-4-20250514` returned 404; provider now falls back to `claude-sonnet-4-6`. Update local `.env` to match `.env.example` default.
+
 ## Screenshots
 
 _Placeholder: Anthropic console usage screenshot — redact API keys._

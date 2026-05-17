@@ -29,3 +29,15 @@ User provided the full Donizo Scope Modeling Engineer technical test specificati
 ## Follow-up prompts
 
 - "Begin now with Step 1 and Step 2" — initialized git and implementation plan execution
+
+## Live multimodal finalization (2026-05-17)
+
+**Prompt (summary):** Continue in existing repo; run real Anthropic vision on ≥2 photos; use real drawing; regenerate outputs/eval; update docs with honest live-run evidence; commit safe files only; verify submission readiness.
+
+**Actions taken:**
+- Installed `[providers]` extra; fixed Anthropic model routing (`claude-sonnet-4-6` + fallbacks after 404 on deprecated model id)
+- Ran live CLI extraction on 5 photos + `floor_plan.png`; 2 photos via Anthropic
+- Regenerated `outputs/scope_brief.json` and `outputs/eval_results.json` (12/12 eval pass)
+- Updated `cost_and_routing.md`, `predictions.md`, `weaknesses.md`
+
+**No secrets committed.** `.env` remains gitignored.

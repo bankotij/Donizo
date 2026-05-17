@@ -37,6 +37,11 @@ def parse_drawing_pass_one(
     Pass 1: low-level geometry, dimensions, labels, uncertain readings.
     Without reliable OCR, uses assignment-known facts when image present or absent.
     """
+    capture_id = ASSIGNMENT_DRAWING_CAPTURE
+    image_loaded = bool(image_path and image_path.exists())
+    if image_loaded:
+        capture_id = image_path.stem
+
     known = known_facts or {}
     dimensions = known.get(
         "dimensions",
@@ -55,6 +60,18 @@ def parse_drawing_pass_one(
     ]
     if image_path and not image_path.exists():
         uncertain.append(f"Drawing file not found at {image_path}; using assignment fallbacks.")
+    elif image_loaded:
+        notes.append(f"Drawing image loaded: {image_path.name} ({image_path.stat().st_size // 1024} KB)")
+        uncertain.append("OCR not applied; dimensions from assignment fallbacks until OCR wired.")
+
+    prov = Provenance(
+        modality=ModalitySource.DRAWING,
+        capture_id=capture_id,
+        extractor_id=DRAWING_PARSER_PASS1_ID,
+        confidence=0.62 if image_loaded else 0.5,
+        notes="pass-1 geometry; honest fallback without OCR"
+        + (f"; source={image_path.name}" if image_loaded else ""),
+    )
 
     return DrawingPassOneResult(
         dimensions=dimensions,
@@ -62,15 +79,14 @@ def parse_drawing_pass_one(
         labels=labels,
         notes=notes,
         uncertain_readings=uncertain,
-        provenance=_drawing_prov(
-            DRAWING_PARSER_PASS1_ID,
-            0.6 if image_path else 0.5,
-            notes="pass-1 geometry; honest fallback without OCR",
-        ),
+        provenance=prov,
     )
 
 
-def parse_drawing_pass_two(pass_one: DrawingPassOneResult) -> DrawingPassTwoResult:
+def parse_drawing_pass_two(
+    pass_one: DrawingPassOneResult,
+    capture_id: str = ASSIGNMENT_DRAWING_CAPTURE,
+) -> DrawingPassTwoResult:
     """Pass 2: infer walls, openings, fixtures, shower layout from pass-1 summary."""
     walls = ["existing_perimeter_walls", "new_placo_partition_2m_height"]
     openings = ["wall_opening_for_evacuation_access"]
@@ -97,9 +113,11 @@ def parse_drawing_pass_two(pass_one: DrawingPassOneResult) -> DrawingPassTwoResu
         drain_location_hypothesis=drain_hypothesis,
         uncertainties=uncertainties,
         questions=questions,
-        provenance=_drawing_prov(
-            DRAWING_PARSER_PASS2_ID,
-            0.65,
+        provenance=Provenance(
+            modality=ModalitySource.DRAWING,
+            capture_id=capture_id,
+            extractor_id=DRAWING_PARSER_PASS2_ID,
+            confidence=0.65,
             notes="pass-2 semantics from pass-1 geometry summary",
         ),
     )
@@ -111,7 +129,8 @@ def parse_drawing(
 ) -> DrawingObservation:
     """Run both passes and return combined drawing observation."""
     p1 = parse_drawing_pass_one(image_path, known_facts)
-    p2 = parse_drawing_pass_two(p1)
+    capture_id = p1.provenance.capture_id
+    p2 = parse_drawing_pass_two(p1, capture_id=capture_id)
     return DrawingObservation(pass_one=p1, pass_two=p2)
 
 

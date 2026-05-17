@@ -44,7 +44,10 @@ def run_extraction(
     drawing_dir = input_dir / "drawing"
     drawing_file = find_drawing_file(drawing_dir)
     drawing_obs = parse_drawing(drawing_file)
-    typer.echo("✓ Drawing parser (two-pass) complete")
+    if drawing_file:
+        typer.echo(f"✓ Drawing parser (two-pass) — source: {drawing_file.name}")
+    else:
+        typer.echo("✓ Drawing parser (two-pass) complete (no image file)")
 
     vision_obs: list = []
     photos_dir = input_dir / "photos"
@@ -56,7 +59,9 @@ def run_extraction(
         try:
             extractor = VisionExtractor(max_photos=max_photos)
             vision_obs = extractor.extract_from_directory(photos_dir)
-            typer.echo(f"✓ Vision extraction: {len(vision_obs)} photo(s)")
+            provider = vision_obs[0].provenance.extractor_id.split(":")[-1] if vision_obs else "unknown"
+            ids = ", ".join(v.photo_id for v in vision_obs)
+            typer.echo(f"✓ Vision extraction ({provider}): {len(vision_obs)} photo(s) [{ids}]")
         except MissingAPIKey as e:
             typer.echo(f"⚠ Vision skipped: {e}", err=True)
         except Exception as e:

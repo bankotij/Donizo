@@ -49,7 +49,7 @@ pip install -e ".[providers]"
 | `OPENAI_API_KEY` | GPT-4o vision |
 | `GOOGLE_API_KEY` | Gemini vision |
 | `OPENAI_VISION_MODEL` | Default `gpt-4o` |
-| `ANTHROPIC_VISION_MODEL` | Default `claude-sonnet-4-20250514` |
+| `ANTHROPIC_VISION_MODEL` | Default `claude-sonnet-4-6` (auto-fallback if env model 404) |
 | `GEMINI_VISION_MODEL` | Default `gemini-2.0-flash` |
 | `DONIZO_DEMO_AUDIO` | `true` to include mock voice note |
 | `DONIZO_VISION_MAX_PHOTOS` | Max photos per run (default 2) |

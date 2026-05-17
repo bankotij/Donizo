@@ -19,3 +19,13 @@
 **Regression test:** `test_commercial_venue_does_not_emit_confident_tva_without_input` — assert `regulatory_context.confidence < 0.6` and no auto-rate when `venue_type` contains "bar".
 
 **Prevention:** Separate `tva_category_rate` from `tva_hypothesis`; pricing gate should require explicit customer declaration for final quote.
+
+## 3. Live vision: drain not visible in photo_02 (observed 2026-05-17)
+
+**Issue:** Anthropic correctly reported no floor drain in `photo_02`, triggering a high-impact conflict with the drawing drain hypothesis — but other photos were not processed (cap=2), so coverage is incomplete.
+
+**Why it matters:** Single-photo negative evidence can over-block pricing if other angles would show the stack access point.
+
+**Regression test:** With 5 photos and `max_photos=5`, if any photo has `drain_visible=true`, downgrade conflict severity from must-have to nice-to-have unless all disagree.
+
+**Prevention:** Multi-photo quorum before `blocks_pricing=true` on drainage visibility.

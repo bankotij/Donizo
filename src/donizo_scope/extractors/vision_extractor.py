@@ -51,12 +51,23 @@ floor_type, drain_visible (bool or null), obstructions (list), access_constraint
 Do not invent facts not visible. Flag uncertainty explicitly."""
 
 
+_ANTHROPIC_MODEL_FALLBACKS = (
+    "claude-sonnet-4-6",
+    "claude-sonnet-4-5-20250929",
+    "claude-haiku-4-5-20251001",
+)
+
+
 class AnthropicVisionProvider(BaseVisionProvider):
     name = "anthropic"
 
     def __init__(self) -> None:
         self._api_key = os.environ.get("ANTHROPIC_API_KEY")
-        self._model = os.environ.get("ANTHROPIC_VISION_MODEL", "claude-sonnet-4-20250514")
+        self._model = os.environ.get("ANTHROPIC_VISION_MODEL", "claude-sonnet-4-6")
+
+    def _models_to_try(self) -> list[str]:
+        ordered = [self._model] + [m for m in _ANTHROPIC_MODEL_FALLBACKS if m != self._model]
+        return ordered
 
     def analyze_photo(self, photo_path: Path, photo_id: str) -> VisionObservation:
         if not self._api_key:
@@ -68,28 +79,40 @@ class AnthropicVisionProvider(BaseVisionProvider):
 
         media_type, data = _encode_image(photo_path)
         client = anthropic.Anthropic(api_key=self._api_key)
-        message = client.messages.create(
-            model=self._model,
-            max_tokens=1024,
-            messages=[
-                {
-                    "role": "user",
-                    "content": [
+        last_err: Exception | None = None
+        for model in self._models_to_try():
+            try:
+                message = client.messages.create(
+                    model=model,
+                    max_tokens=1024,
+                    messages=[
                         {
-                            "type": "image",
-                            "source": {
-                                "type": "base64",
-                                "media_type": f"image/{media_type}",
-                                "data": data,
-                            },
-                        },
-                        {"type": "text", "text": VISION_PROMPT},
+                            "role": "user",
+                            "content": [
+                                {
+                                    "type": "image",
+                                    "source": {
+                                        "type": "base64",
+                                        "media_type": f"image/{media_type}",
+                                        "data": data,
+                                    },
+                                },
+                                {"type": "text", "text": VISION_PROMPT},
+                            ],
+                        }
                     ],
-                }
-            ],
-        )
-        text = message.content[0].text if message.content else "{}"
-        return _parse_vision_json(text, photo_id, self.name, 0.75)
+                )
+                text = message.content[0].text if message.content else "{}"
+                return _parse_vision_json(text, photo_id, self.name, 0.75)
+            except Exception as e:
+                last_err = e
+                err_str = str(e).lower()
+                if "not_found" in err_str or "404" in err_str:
+                    continue
+                raise
+        raise ProviderUnavailable(
+            f"anthropic vision failed for models {self._models_to_try()}: {last_err}"
+        ) from last_err
 
 
 class OpenAIVisionProvider(BaseVisionProvider):
