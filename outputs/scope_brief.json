@@ -434,7 +434,7 @@
   },
   "extraction_metadata": {
     "schema_version": "0.1.0",
-    "extracted_at": "2026-05-17T11:39:42.524365Z",
+    "extracted_at": "2026-05-17T11:43:10.839660Z",
     "extractors_used": [
       "french_rules_v1",
       "drawing_pass1_geometry_v1",
