@@ -44,4 +44,4 @@ User provided the full Donizo Scope Modeling Engineer technical test specificati
 
 - Anthropic and OpenAI vision: real API calls documented in `outputs/scope_brief.json` provenance and `docs/cost_and_routing.md`
 - Gemini: routed in multi-provider mode; skipped with logged 429/quota when free tier exhausted
-- Screenshot: `docs/screenshots/anthropic-console-usage.png` (review/redact account identifiers before external share)
+- Screenshot: `docs/anthropic-console-usage.png` (review/redact account identifiers before external share)

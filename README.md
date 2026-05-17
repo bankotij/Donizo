@@ -111,4 +111,6 @@ DONIZO_DEMO_AUDIO=true python -m donizo_scope.cli run --input data/input --outpu
 
 ## Documentation
 
-See `docs/reasoning_trace.md`, `docs/failure_modes.md`, `docs/MIGRATION.md`, and others.
+Assignment docs in `docs/`:
+
+`predictions.md`, `weaknesses.md`, `MIGRATION.md`, `reasoning_trace.md`, `tradeoff_sliders.md`, `regulatory_citations.md`, `adversarial_cases.md`, `failure_modes.md`, `cost_and_routing.md`, `code_ownership.md`, `hire_2.md`, `rollout.md`, `whats_missing.md`, `ai_conversation_history.md`
