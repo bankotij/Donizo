@@ -179,21 +179,50 @@ class GeminiVisionProvider(BaseVisionProvider):
         return _parse_vision_json(text, photo_id, self.name, 0.70)
 
 
+def _extract_json_object(raw: str) -> str:
+    """Strip markdown fences and isolate the first JSON object."""
+    import re
+
+    cleaned = raw.strip()
+    fenced = re.search(r"```(?:json)?\s*(\{.*\})\s*```", cleaned, re.DOTALL)
+    if fenced:
+        return fenced.group(1)
+    if cleaned.startswith("```"):
+        cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
+        cleaned = re.sub(r"\s*```$", "", cleaned)
+    start = cleaned.find("{")
+    end = cleaned.rfind("}")
+    if start != -1 and end != -1 and end > start:
+        return cleaned[start : end + 1]
+    return cleaned
+
+
+def _sanitize_observations(items: list[Any]) -> list[str]:
+    out: list[str] = []
+    for item in items:
+        text = str(item).strip()
+        if not text or text.startswith("```") or text.startswith("{"):
+            continue
+        out.append(text[:400])
+    return out
+
+
 def _parse_vision_json(
     raw: str, photo_id: str, provider: str, confidence: float
 ) -> VisionObservation:
     try:
-        # strip markdown fences if present
-        cleaned = raw.strip()
-        if cleaned.startswith("```"):
-            cleaned = cleaned.split("\n", 1)[-1].rsplit("```", 1)[0]
-        payload: dict[str, Any] = json.loads(cleaned)
+        payload: dict[str, Any] = json.loads(_extract_json_object(raw))
     except json.JSONDecodeError:
-        payload = {"observations": [raw[:500]], "uncertainties": ["failed to parse structured JSON"]}
+        payload = {
+            "observations": [],
+            "uncertainties": ["failed to parse structured JSON from provider response"],
+        }
+
+    observations = _sanitize_observations(payload.get("observations", []))
 
     return VisionObservation(
         photo_id=photo_id,
-        observations=payload.get("observations", []),
+        observations=observations,
         existing_space_type=payload.get("existing_space_type"),
         wall_surfaces=payload.get("wall_surfaces", []),
         floor_type=payload.get("floor_type"),

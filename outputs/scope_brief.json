@@ -19,12 +19,9 @@
     "description": "Existing utility/back-bar area with stone/plaster walls; no staff showers installed.",
     "observations": [
       "back utility area of Paris wine bar — pre-renovation",
-      "Exposed limestone/rubble stone wall visible on rear and right walls — characteristic of Paris cave or ground-floor heritage structure",
-      "White plasterboard/painted walls on left side and ceiling, suggesting partial prior renovation",
-      "Track lighting rail installed on ceiling — relatively recent electrical work",
-      "Narrow corridor approximately 80–100cm wide based on proportions",
-      "Exposed rough-cut limestone/rubble stone wall on the right side — typical Haussmann-era or older Parisian construction",
-      "Left wall is plastered/painted smooth in warm beige/peach tone"
+      "Exposed limestone/rubble stone wall visible on rear and right walls — likely original Paris building fabric (haussmannien or older)",
+      "White painted plasterboard or plaster on left wall and ceiling — modern finish over older structure",
+      "Wood laminate or engineered hardwood flooring throughout visible area"
     ],
     "provenance": {
       "modality": "photo",
@@ -390,23 +387,7 @@
       "blocks_pricing": false
     },
     {
-      "question_id": "vision_003",
-      "question": "Photo photo_02: no visible floor drain — confirm evacuation path and access.",
-      "severity": "must_have",
-      "related_field_paths": [
-        "drainage.evacuation_location"
-      ],
-      "provenance": {
-        "modality": "photo",
-        "capture_id": "photo_02",
-        "extractor_id": "vision_multimodal_v1:anthropic",
-        "confidence": 0.75,
-        "notes": null
-      },
-      "blocks_pricing": true
-    },
-    {
-      "question_id": "fusion_004",
+      "question_id": "fusion_003",
       "question": "Confirm exact Ø100 evacuation tie-in location and wall opening path (site visit or photos).",
       "severity": "must_have",
       "related_field_paths": [
@@ -422,7 +403,7 @@
       "blocks_pricing": true
     },
     {
-      "question_id": "draw_005",
+      "question_id": "draw_004",
       "question": "Validate drawn room dimensions against on-site measurement.",
       "severity": "nice_to_have",
       "related_field_paths": [
@@ -438,7 +419,7 @@
       "blocks_pricing": false
     },
     {
-      "question_id": "draw_006",
+      "question_id": "draw_005",
       "question": "Confirm drain marker matches existing Ø100 stack location.",
       "severity": "nice_to_have",
       "related_field_paths": [
@@ -472,7 +453,7 @@
   },
   "extraction_metadata": {
     "schema_version": "0.1.0",
-    "extracted_at": "2026-05-17T11:55:32.753416Z",
+    "extracted_at": "2026-05-17T12:00:17.071891Z",
     "extractors_used": [
       "french_rules_v1",
       "drawing_pass1_geometry_v1",
@@ -484,44 +465,7 @@
       "drawing",
       "photo"
     ],
-    "conflicts": [
-      {
-        "field_path": "drainage.visibility",
-        "values": [
-          "drawing_hypothesis",
-          "photo_not_visible"
-        ],
-        "evidences": [
-          {
-            "field_path": "drainage.visibility",
-            "value": "evacuation marker on party wall; tie-in via opened wall section",
-            "provenance": {
-              "modality": "drawing",
-              "capture_id": "floor_plan",
-              "extractor_id": "drawing_pass2_semantics_v1",
-              "confidence": 0.65,
-              "notes": "pass-2 semantics from pass-1 geometry summary"
-            },
-            "conflicts_with": []
-          },
-          {
-            "field_path": "drainage.visibility",
-            "value": false,
-            "provenance": {
-              "modality": "photo",
-              "capture_id": "photo_02",
-              "extractor_id": "vision_multimodal_v1:anthropic",
-              "confidence": 0.75,
-              "notes": null
-            },
-            "conflicts_with": []
-          }
-        ],
-        "pricing_impact": "high",
-        "resolved_value": null,
-        "resolution_notes": "Drawing suggests drain; photo does not confirm — site visit required."
-      }
-    ],
+    "conflicts": [],
     "evidences": [],
     "fusion_engine_id": "cross_modal_fusion_v1"
   },
@@ -575,13 +519,13 @@
         "criterion_id": "must_have_questions_surfaced",
         "description": "Must-have clarifying questions documented",
         "passed": true,
-        "details": "2 must-have questions"
+        "details": "1 must-have questions"
       },
       {
         "criterion_id": "no_unresolved_pricing_blockers",
         "description": "No unresolved must-have questions blocking pricing",
         "passed": false,
-        "details": "2 blocking"
+        "details": "1 blocking"
       },
       {
         "criterion_id": "schema_complete",
