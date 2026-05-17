@@ -32,12 +32,12 @@
       "description": "Existing utility/back-bar area with stone/plaster walls; no staff showers installed.",
       "observations": [
         "back utility area of Paris wine bar — pre-renovation",
-        "Multiple wine bottles and crates are visible.",
-        "There is a wooden counter or table with various items, including glassware and a laptop.",
-        "A refrigerator and a large machine are present against one wall.",
-        "The area appears narrow and elongated.",
-        "There is a small sink area with a countertop and various items.",
-        "Light is present via a recessed ceiling light."
+        "The space has a few wine bottles and a wine rack.",
+        "There is a large table with various items on it including a laptop and glassware.",
+        "A refrigerator or box freezer is present.",
+        "The area appears to have tiled flooring in the utility space.",
+        "There is a stone/brick wall surface visible.",
+        "A wooden or laminate floor is present outside the utility space."
       ],
       "provenance": {
         "modality": "photo",
@@ -104,12 +104,12 @@
     "description": "Existing utility/back-bar area with stone/plaster walls; no staff showers installed.",
     "observations": [
       "back utility area of Paris wine bar — pre-renovation",
-      "Multiple wine bottles and crates are visible.",
-      "There is a wooden counter or table with various items, including glassware and a laptop.",
-      "A refrigerator and a large machine are present against one wall.",
-      "The area appears narrow and elongated.",
-      "There is a small sink area with a countertop and various items.",
-      "Light is present via a recessed ceiling light."
+      "The space has a few wine bottles and a wine rack.",
+      "There is a large table with various items on it including a laptop and glassware.",
+      "A refrigerator or box freezer is present.",
+      "The area appears to have tiled flooring in the utility space.",
+      "There is a stone/brick wall surface visible.",
+      "A wooden or laminate floor is present outside the utility space."
     ],
     "provenance": {
       "modality": "photo",
@@ -853,7 +853,7 @@
   ],
   "clarifying_questions": [
     {
-      "question_id": "fusion_003",
+      "question_id": "fusion_004",
       "question": "Confirm exact Ø100 evacuation tie-in location and wall opening path (site visit or photos).",
       "severity": "must_have",
       "related_field_paths": [
@@ -871,7 +871,25 @@
       "rank": 1
     },
     {
-      "question_id": "draw_005",
+      "question_id": "vision_003",
+      "question": "Photo photo_02: no visible floor drain — confirm evacuation path and access.",
+      "severity": "must_have",
+      "related_field_paths": [
+        "drainage.evacuation_location"
+      ],
+      "provenance": {
+        "modality": "photo",
+        "capture_id": "photo_02",
+        "extractor_id": "vision_multimodal_v1:openai",
+        "confidence": 0.72,
+        "notes": null
+      },
+      "blocks_pricing": true,
+      "pricing_impact": "high",
+      "rank": 2
+    },
+    {
+      "question_id": "draw_006",
       "question": "Confirm drain marker matches existing Ø100 stack location.",
       "severity": "nice_to_have",
       "related_field_paths": [
@@ -886,10 +904,10 @@
       },
       "blocks_pricing": false,
       "pricing_impact": "medium",
-      "rank": 2
+      "rank": 3
     },
     {
-      "question_id": "draw_004",
+      "question_id": "draw_005",
       "question": "Validate drawn room dimensions against on-site measurement.",
       "severity": "nice_to_have",
       "related_field_paths": [
@@ -904,7 +922,7 @@
       },
       "blocks_pricing": false,
       "pricing_impact": "medium",
-      "rank": 3
+      "rank": 4
     },
     {
       "question_id": "text_000",
@@ -922,7 +940,7 @@
       },
       "blocks_pricing": false,
       "pricing_impact": "medium",
-      "rank": 4
+      "rank": 5
     },
     {
       "question_id": "text_001",
@@ -940,7 +958,7 @@
       },
       "blocks_pricing": false,
       "pricing_impact": "medium",
-      "rank": 5
+      "rank": 6
     },
     {
       "question_id": "text_002",
@@ -958,10 +976,10 @@
       },
       "blocks_pricing": false,
       "pricing_impact": "medium",
-      "rank": 6
+      "rank": 7
     },
     {
-      "question_id": "ignore_006",
+      "question_id": "ignore_007",
       "question": "Confirm preferred finish/paint color for exposed placo face if not already specified.",
       "severity": "ignore",
       "related_field_paths": [
@@ -976,7 +994,7 @@
       },
       "blocks_pricing": false,
       "pricing_impact": "low",
-      "rank": 7
+      "rank": 8
     }
   ],
   "regulatory_context": {
@@ -997,7 +1015,7 @@
   },
   "extraction_metadata": {
     "schema_version": "0.1.0",
-    "extracted_at": "2026-05-17T19:34:09.518424Z",
+    "extracted_at": "2026-05-17T19:39:29.380895Z",
     "extractors_used": [
       "french_rules_v1",
       "drawing_pass1_geometry_v1",
@@ -1010,7 +1028,44 @@
       "drawing",
       "photo"
     ],
-    "conflicts": [],
+    "conflicts": [
+      {
+        "field_path": "drainage.visibility",
+        "values": [
+          "drawing_hypothesis",
+          "photo_not_visible"
+        ],
+        "evidences": [
+          {
+            "field_path": "drainage.visibility",
+            "value": "evacuation marker on party wall; tie-in via opened wall section",
+            "provenance": {
+              "modality": "drawing",
+              "capture_id": "floor_plan",
+              "extractor_id": "drawing_pass2_semantics_v1",
+              "confidence": 0.65,
+              "notes": "pass-2 semantics from pass-1 geometry summary"
+            },
+            "conflicts_with": []
+          },
+          {
+            "field_path": "drainage.visibility",
+            "value": false,
+            "provenance": {
+              "modality": "photo",
+              "capture_id": "photo_02",
+              "extractor_id": "vision_multimodal_v1:openai",
+              "confidence": 0.72,
+              "notes": null
+            },
+            "conflicts_with": []
+          }
+        ],
+        "pricing_impact": "high",
+        "resolved_value": null,
+        "resolution_notes": "Drawing suggests drain; photo does not confirm — site visit required."
+      }
+    ],
     "evidences": [],
     "fusion_engine_id": "cross_modal_fusion_v1"
   },
@@ -1064,13 +1119,13 @@
         "criterion_id": "must_have_questions_surfaced",
         "description": "Must-have clarifying questions documented",
         "passed": true,
-        "details": "1 must-have questions"
+        "details": "2 must-have questions"
       },
       {
         "criterion_id": "no_unresolved_pricing_blockers",
         "description": "No unresolved must-have questions blocking pricing",
         "passed": false,
-        "details": "1 blocking"
+        "details": "2 blocking"
       },
       {
         "criterion_id": "schema_complete",
