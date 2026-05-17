@@ -1,0 +1,94 @@
+{
+  "passed_assertions": [
+    "shower_count",
+    "partition_height",
+    "partition_not_full_height",
+    "drain_diameter",
+    "water_heater_install",
+    "water_heater_connect",
+    "job_type",
+    "wall_opening",
+    "material_placo",
+    "drainage_question",
+    "tva_category",
+    "target_two_showers"
+  ],
+  "failed_assertions": [],
+  "missing_fields": [],
+  "precision_per_field_type": {
+    "quantity": 1.0,
+    "measurement": 1.0,
+    "plumbing": 1.0,
+    "classification": 1.0,
+    "structural": 1.0,
+    "materials": 1.0,
+    "questions": 1.0,
+    "regulatory": 1.0,
+    "target_state": 1.0
+  },
+  "recall_per_field_type": {
+    "quantity": 1.0,
+    "measurement": 1.0,
+    "plumbing": 1.0,
+    "classification": 1.0,
+    "structural": 1.0,
+    "materials": 1.0,
+    "questions": 1.0,
+    "regulatory": 1.0,
+    "target_state": 1.0
+  },
+  "field_type_details": {
+    "quantity": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "assertions": 1
+    },
+    "measurement": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "assertions": 2
+    },
+    "plumbing": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "assertions": 3
+    },
+    "classification": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "assertions": 1
+    },
+    "structural": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "assertions": 1
+    },
+    "materials": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "assertions": 1
+    },
+    "questions": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "assertions": 1
+    },
+    "regulatory": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "assertions": 1
+    },
+    "target_state": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "assertions": 1
+    }
+  },
+  "notes": "Ground truth for assignment shower job — conservative checks on fused scope brief JSON.",
+  "summary": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0,
+    "pass_rate": 1.0
+  }
+}

@@ -1,0 +1,519 @@
+{
+  "title": "Création de 2 douches vestiaires — wine bar Paris",
+  "description": "douches vestiaires (staff changing-room showers) 2 showers",
+  "job_category": "interior_wet_room",
+  "site": {
+    "location_description": "Paris wine bar — back utility area",
+    "venue_type": "wine bar / restaurant",
+    "city": "Paris",
+    "area_description": "rear utility / vestiaire zone",
+    "provenance": {
+      "modality": "text",
+      "capture_id": "customer_text_fr",
+      "extractor_id": "french_rules_v1",
+      "confidence": 0.92,
+      "notes": "deterministic regex/rules parser"
+    }
+  },
+  "existing_state": {
+    "description": "Existing utility/back-bar area with stone/plaster walls; no staff showers installed.",
+    "observations": [
+      "back utility area of Paris wine bar — pre-renovation"
+    ],
+    "provenance": {
+      "modality": "text",
+      "capture_id": "customer_text_fr",
+      "extractor_id": "french_rules_v1",
+      "confidence": 0.92,
+      "notes": "deterministic regex/rules parser"
+    },
+    "confidence": 0.55
+  },
+  "target_state": {
+    "description": "Two staff changing-room showers with 2m partial-height placo partition, water heater installed and connected, drainage tied to existing Ø100 evacuation.",
+    "observations": [
+      "two operational showers",
+      "partition not full height"
+    ],
+    "provenance": {
+      "modality": "text",
+      "capture_id": "customer_text_fr",
+      "extractor_id": "french_rules_v1",
+      "confidence": 0.92,
+      "notes": "deterministic regex/rules parser"
+    },
+    "confidence": 0.92
+  },
+  "shower_spec": {
+    "shower_count": 2,
+    "job_type_label": "douches vestiaires (staff changing-room showers)",
+    "operational_target": "two operational staff showers",
+    "provenance": {
+      "modality": "text",
+      "capture_id": "customer_text_fr",
+      "extractor_id": "french_rules_v1",
+      "confidence": 0.92,
+      "notes": "deterministic regex/rules parser"
+    },
+    "confidence": 0.92
+  },
+  "partition_wall": {
+    "material": "placo (plasterboard)",
+    "height_m": 2.0,
+    "full_height": false,
+    "provenance": {
+      "modality": "text",
+      "capture_id": "customer_text_fr",
+      "extractor_id": "french_rules_v1",
+      "confidence": 0.92,
+      "notes": "deterministic regex/rules parser"
+    },
+    "confidence": 0.92
+  },
+  "water_heater": {
+    "installation_required": true,
+    "connection_required": true,
+    "provenance": {
+      "modality": "text",
+      "capture_id": "customer_text_fr",
+      "extractor_id": "french_rules_v1",
+      "confidence": 0.92,
+      "notes": "deterministic regex/rules parser"
+    },
+    "confidence": 0.92
+  },
+  "drainage": {
+    "drain_diameter_mm": 100,
+    "wall_opening_required": true,
+    "evacuation_location_known": false,
+    "provenance": {
+      "modality": "text",
+      "capture_id": "customer_text_fr",
+      "extractor_id": "french_rules_v1",
+      "confidence": 0.92,
+      "notes": "deterministic regex/rules parser"
+    },
+    "confidence": 0.92
+  },
+  "facade_scope": null,
+  "tasks": [
+    {
+      "task_id": "task_partition",
+      "task_type": "partition_wall",
+      "description": "Build partial-height partition (placo (plasterboard), 2.0m)",
+      "point_a_initial_state": "Open utility volume",
+      "point_b_final_state": "Partition ~2.0m, not full height",
+      "materials": [],
+      "measurements": [],
+      "provenance": {
+        "modality": "text",
+        "capture_id": "customer_text_fr",
+        "extractor_id": "french_rules_v1",
+        "confidence": 0.92,
+        "notes": "deterministic regex/rules parser"
+      },
+      "confidence": 0.92,
+      "dependencies": [],
+      "pricing_impact": "high"
+    },
+    {
+      "task_id": "task_wall_opening",
+      "task_type": "wall_opening",
+      "description": "Open wall to access existing Ø100 evacuation",
+      "point_a_initial_state": "Closed wall",
+      "point_b_final_state": "Opening with access to evacuation stack",
+      "materials": [],
+      "measurements": [],
+      "provenance": {
+        "modality": "text",
+        "capture_id": "customer_text_fr",
+        "extractor_id": "french_rules_v1",
+        "confidence": 0.92,
+        "notes": "deterministic regex/rules parser"
+      },
+      "confidence": 0.92,
+      "dependencies": [
+        "task_partition"
+      ],
+      "pricing_impact": "high"
+    },
+    {
+      "task_id": "task_drain",
+      "task_type": "plumbing_drain",
+      "description": "Plumbing drainage connection to Ø100 evacuation",
+      "point_a_initial_state": "No shower drainage",
+      "point_b_final_state": "Showers drained to existing evacuation",
+      "materials": [],
+      "measurements": [],
+      "provenance": {
+        "modality": "text",
+        "capture_id": "customer_text_fr",
+        "extractor_id": "french_rules_v1",
+        "confidence": 0.92,
+        "notes": "deterministic regex/rules parser"
+      },
+      "confidence": 0.7,
+      "dependencies": [
+        "task_wall_opening"
+      ],
+      "pricing_impact": "high"
+    },
+    {
+      "task_id": "task_wh_install",
+      "task_type": "water_heater",
+      "description": "Install water heater",
+      "point_a_initial_state": "No dedicated water heater for showers",
+      "point_b_final_state": "Water heater installed",
+      "materials": [],
+      "measurements": [],
+      "provenance": {
+        "modality": "text",
+        "capture_id": "customer_text_fr",
+        "extractor_id": "french_rules_v1",
+        "confidence": 0.92,
+        "notes": "deterministic regex/rules parser"
+      },
+      "confidence": 0.92,
+      "dependencies": [],
+      "pricing_impact": "medium"
+    },
+    {
+      "task_id": "task_wh_connect",
+      "task_type": "water_heater",
+      "description": "Connect water heater (plumbing + electrical)",
+      "point_a_initial_state": "Water heater not connected",
+      "point_b_final_state": "Operational hot water supply for showers",
+      "materials": [],
+      "measurements": [],
+      "provenance": {
+        "modality": "text",
+        "capture_id": "customer_text_fr",
+        "extractor_id": "french_rules_v1",
+        "confidence": 0.92,
+        "notes": "deterministic regex/rules parser"
+      },
+      "confidence": 0.92,
+      "dependencies": [
+        "task_wh_install"
+      ],
+      "pricing_impact": "medium"
+    },
+    {
+      "task_id": "task_showers",
+      "task_type": "shower_install",
+      "description": "Install 2 staff showers",
+      "point_a_initial_state": "No showers",
+      "point_b_final_state": "two operational staff showers",
+      "materials": [],
+      "measurements": [],
+      "provenance": {
+        "modality": "text",
+        "capture_id": "customer_text_fr",
+        "extractor_id": "french_rules_v1",
+        "confidence": 0.92,
+        "notes": "deterministic regex/rules parser"
+      },
+      "confidence": 0.92,
+      "dependencies": [
+        "task_partition",
+        "task_drain"
+      ],
+      "pricing_impact": "high"
+    }
+  ],
+  "materials": [
+    {
+      "material_id": "mat_placo",
+      "name": "placo (plasterboard)",
+      "unit": "m²",
+      "quantity_estimate": null,
+      "quantity_notes": "Quantity depends on partition length — confirm on site",
+      "provenance": {
+        "modality": "text",
+        "capture_id": "customer_text_fr",
+        "extractor_id": "french_rules_v1",
+        "confidence": 0.92,
+        "notes": "deterministic regex/rules parser"
+      },
+      "confidence": 0.7
+    }
+  ],
+  "measurements": [
+    {
+      "measurement_id": "draw_dim_0",
+      "label": "utility_area_length_m",
+      "value": 4.2,
+      "unit": "m",
+      "provenance": {
+        "modality": "drawing",
+        "capture_id": "floor_plan_drawing",
+        "extractor_id": "drawing_pass1_geometry_v1",
+        "confidence": 0.5,
+        "notes": "pass-1 geometry; honest fallback without OCR"
+      },
+      "confidence": 0.55
+    },
+    {
+      "measurement_id": "draw_dim_1",
+      "label": "utility_area_width_m",
+      "value": 2.8,
+      "unit": "m",
+      "provenance": {
+        "modality": "drawing",
+        "capture_id": "floor_plan_drawing",
+        "extractor_id": "drawing_pass1_geometry_v1",
+        "confidence": 0.5,
+        "notes": "pass-1 geometry; honest fallback without OCR"
+      },
+      "confidence": 0.55
+    },
+    {
+      "measurement_id": "draw_dim_2",
+      "label": "partition_wall_height_m",
+      "value": 2.0,
+      "unit": "m",
+      "provenance": {
+        "modality": "drawing",
+        "capture_id": "floor_plan_drawing",
+        "extractor_id": "drawing_pass1_geometry_v1",
+        "confidence": 0.5,
+        "notes": "pass-1 geometry; honest fallback without OCR"
+      },
+      "confidence": 0.85
+    }
+  ],
+  "assumptions": [
+    {
+      "assumption_id": "asm_0",
+      "description": "Customer-requested count of showers; layout per drawing/site to confirm.",
+      "severity_if_wrong": "must_have",
+      "provenance": {
+        "modality": "text",
+        "capture_id": "customer_text_fr",
+        "extractor_id": "french_rules_v1",
+        "confidence": 0.92,
+        "notes": "deterministic regex/rules parser"
+      },
+      "confidence": 0.8
+    },
+    {
+      "assumption_id": "asm_1",
+      "description": "Wall opening assumed for access to existing Ø100 evacuation; structural check not confirmed.",
+      "severity_if_wrong": "must_have",
+      "provenance": {
+        "modality": "text",
+        "capture_id": "customer_text_fr",
+        "extractor_id": "french_rules_v1",
+        "confidence": 0.92,
+        "notes": "deterministic regex/rules parser"
+      },
+      "confidence": 0.8
+    }
+  ],
+  "exclusions": [
+    {
+      "exclusion_id": "exc_0",
+      "description": "Decorative finishes beyond wet-area kit unless specified.",
+      "provenance": {
+        "modality": "text",
+        "capture_id": "customer_text_fr",
+        "extractor_id": "french_rules_v1",
+        "confidence": 0.92,
+        "notes": "deterministic regex/rules parser"
+      }
+    },
+    {
+      "exclusion_id": "exc_1",
+      "description": "Asbestos/lead survey if pre-1949 substrates — not mentioned in brief.",
+      "provenance": {
+        "modality": "text",
+        "capture_id": "customer_text_fr",
+        "extractor_id": "french_rules_v1",
+        "confidence": 0.92,
+        "notes": "deterministic regex/rules parser"
+      }
+    }
+  ],
+  "clarifying_questions": [
+    {
+      "question_id": "text_000",
+      "question": "Confirm wet-room waterproofing system (DTU 60.11) and floor build-up.",
+      "severity": "nice_to_have",
+      "related_field_paths": [
+        "drainage.evacuation_location"
+      ],
+      "provenance": {
+        "modality": "text",
+        "capture_id": "customer_text_fr",
+        "extractor_id": "french_rules_v1",
+        "confidence": 0.92,
+        "notes": "deterministic regex/rules parser"
+      },
+      "blocks_pricing": false
+    },
+    {
+      "question_id": "text_001",
+      "question": "Confirm electrical supply for water heater and shower areas (NF C 15-100).",
+      "severity": "nice_to_have",
+      "related_field_paths": [
+        "drainage.evacuation_location"
+      ],
+      "provenance": {
+        "modality": "text",
+        "capture_id": "customer_text_fr",
+        "extractor_id": "french_rules_v1",
+        "confidence": 0.92,
+        "notes": "deterministic regex/rules parser"
+      },
+      "blocks_pricing": false
+    },
+    {
+      "question_id": "text_002",
+      "question": "Confirm whether full-height partition is required for fire/acoustic separation.",
+      "severity": "nice_to_have",
+      "related_field_paths": [
+        "drainage.evacuation_location"
+      ],
+      "provenance": {
+        "modality": "text",
+        "capture_id": "customer_text_fr",
+        "extractor_id": "french_rules_v1",
+        "confidence": 0.92,
+        "notes": "deterministic regex/rules parser"
+      },
+      "blocks_pricing": false
+    },
+    {
+      "question_id": "draw_003",
+      "question": "Validate drawn room dimensions against on-site measurement.",
+      "severity": "nice_to_have",
+      "related_field_paths": [
+        "measurements"
+      ],
+      "provenance": {
+        "modality": "drawing",
+        "capture_id": "floor_plan_drawing",
+        "extractor_id": "drawing_pass2_semantics_v1",
+        "confidence": 0.65,
+        "notes": "pass-2 semantics from pass-1 geometry summary"
+      },
+      "blocks_pricing": false
+    },
+    {
+      "question_id": "draw_004",
+      "question": "Confirm drain marker matches existing Ø100 stack location.",
+      "severity": "nice_to_have",
+      "related_field_paths": [
+        "measurements"
+      ],
+      "provenance": {
+        "modality": "drawing",
+        "capture_id": "floor_plan_drawing",
+        "extractor_id": "drawing_pass2_semantics_v1",
+        "confidence": 0.65,
+        "notes": "pass-2 semantics from pass-1 geometry summary"
+      },
+      "blocks_pricing": false
+    }
+  ],
+  "regulatory_context": {
+    "tva_category_rate": 0.1,
+    "tva_category_label": "TVA rénovation 10% (à confirmer — locaux professionnels)",
+    "tva_uncertain": true,
+    "permits_required": [],
+    "protected_zone_notes": null,
+    "copropriete_authorization_required": null,
+    "provenance": {
+      "modality": "inference",
+      "capture_id": "fusion",
+      "extractor_id": "cross_modal_fusion_v1",
+      "confidence": 0.45,
+      "notes": "commercial premises — rate not confirmed from customer input"
+    },
+    "confidence": 0.45
+  },
+  "extraction_metadata": {
+    "schema_version": "0.1.0",
+    "extracted_at": "2026-05-17T11:39:42.524365Z",
+    "extractors_used": [
+      "french_rules_v1",
+      "drawing_pass1_geometry_v1",
+      "drawing_pass2_semantics_v1"
+    ],
+    "modalities_present": [
+      "text",
+      "drawing"
+    ],
+    "conflicts": [],
+    "evidences": [],
+    "fusion_engine_id": "cross_modal_fusion_v1"
+  },
+  "pricing_readiness": {
+    "ready_for_pricing": true,
+    "ready_for_preliminary_pricing": false,
+    "criteria": [
+      {
+        "criterion_id": "job_type_known",
+        "description": "Job type identified (staff showers / douches vestiaires)",
+        "passed": true,
+        "details": null
+      },
+      {
+        "criterion_id": "shower_count_known",
+        "description": "Number of showers known",
+        "passed": true,
+        "details": "2"
+      },
+      {
+        "criterion_id": "water_heater_scope_known",
+        "description": "Water heater install and connection scope known",
+        "passed": true,
+        "details": null
+      },
+      {
+        "criterion_id": "drainage_addressed",
+        "description": "Drainage diameter or access question/assumption present",
+        "passed": true,
+        "details": null
+      },
+      {
+        "criterion_id": "partition_height_known",
+        "description": "Partition wall height known",
+        "passed": true,
+        "details": null
+      },
+      {
+        "criterion_id": "dimensions_or_question",
+        "description": "Sufficient dimensions for area estimate OR measurement question raised",
+        "passed": true,
+        "details": null
+      },
+      {
+        "criterion_id": "regulatory_or_tva_flag",
+        "description": "TVA/regulatory category present or uncertainty flagged",
+        "passed": true,
+        "details": null
+      },
+      {
+        "criterion_id": "must_have_questions_surfaced",
+        "description": "Must-have clarifying questions documented",
+        "passed": true,
+        "details": "0 must-have questions"
+      },
+      {
+        "criterion_id": "no_unresolved_pricing_blockers",
+        "description": "No unresolved must-have questions blocking pricing",
+        "passed": true,
+        "details": "clear"
+      },
+      {
+        "criterion_id": "schema_complete",
+        "description": "Core scope brief fields populated",
+        "passed": true,
+        "details": null
+      }
+    ],
+    "blockers": [],
+    "explanation": "Ready for pricing: all criteria passed."
+  }
+}
