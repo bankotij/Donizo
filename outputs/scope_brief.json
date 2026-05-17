@@ -384,7 +384,23 @@
       "blocks_pricing": false
     },
     {
-      "question_id": "draw_003",
+      "question_id": "fusion_003",
+      "question": "Confirm exact Ø100 evacuation tie-in location and wall opening path (site visit or photos).",
+      "severity": "must_have",
+      "related_field_paths": [
+        "drainage.evacuation_location"
+      ],
+      "provenance": {
+        "modality": "text",
+        "capture_id": "customer_text_fr",
+        "extractor_id": "french_rules_v1",
+        "confidence": 0.92,
+        "notes": "deterministic regex/rules parser"
+      },
+      "blocks_pricing": true
+    },
+    {
+      "question_id": "draw_004",
       "question": "Validate drawn room dimensions against on-site measurement.",
       "severity": "nice_to_have",
       "related_field_paths": [
@@ -400,7 +416,7 @@
       "blocks_pricing": false
     },
     {
-      "question_id": "draw_004",
+      "question_id": "draw_005",
       "question": "Confirm drain marker matches existing Ø100 stack location.",
       "severity": "nice_to_have",
       "related_field_paths": [
@@ -434,7 +450,7 @@
   },
   "extraction_metadata": {
     "schema_version": "0.1.0",
-    "extracted_at": "2026-05-17T11:43:10.839660Z",
+    "extracted_at": "2026-05-17T11:43:31.679333Z",
     "extractors_used": [
       "french_rules_v1",
       "drawing_pass1_geometry_v1",
@@ -449,8 +465,8 @@
     "fusion_engine_id": "cross_modal_fusion_v1"
   },
   "pricing_readiness": {
-    "ready_for_pricing": true,
-    "ready_for_preliminary_pricing": false,
+    "ready_for_pricing": false,
+    "ready_for_preliminary_pricing": true,
     "criteria": [
       {
         "criterion_id": "job_type_known",
@@ -498,13 +514,13 @@
         "criterion_id": "must_have_questions_surfaced",
         "description": "Must-have clarifying questions documented",
         "passed": true,
-        "details": "0 must-have questions"
+        "details": "1 must-have questions"
       },
       {
         "criterion_id": "no_unresolved_pricing_blockers",
         "description": "No unresolved must-have questions blocking pricing",
-        "passed": true,
-        "details": "clear"
+        "passed": false,
+        "details": "1 blocking"
       },
       {
         "criterion_id": "schema_complete",
@@ -513,7 +529,9 @@
         "details": null
       }
     ],
-    "blockers": [],
-    "explanation": "Ready for pricing: all criteria passed."
+    "blockers": [
+      "no_unresolved_pricing_blockers: No unresolved must-have questions blocking pricing"
+    ],
+    "explanation": "Not ready for final pricing; preliminary estimate possible with stated blockers."
   }
 }

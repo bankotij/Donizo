@@ -188,6 +188,19 @@ def fuse_observations(
                     )
                 )
 
+    if drainage and not drainage.evacuation_location_known:
+        clarifying.append(
+            ClarifyingQuestion(
+                question_id=_q_id("fusion", q_idx),
+                question="Confirm exact Ø100 evacuation tie-in location and wall opening path (site visit or photos).",
+                severity=GapSeverity.MUST_HAVE,
+                related_field_paths=["drainage.evacuation_location"],
+                provenance=drainage.provenance or shower_prov,
+                blocks_pricing=True,
+            )
+        )
+        q_idx += 1
+
     if drawing:
         for q in drawing.pass_two.questions:
             clarifying.append(
