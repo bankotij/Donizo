@@ -77,6 +77,13 @@ Demo audio:
 DONIZO_DEMO_AUDIO=true python -m donizo_scope.cli run --input data/input --output outputs/scope_brief.json
 ```
 
+## Versioned fields
+
+`ScopeBrief` includes parallel versioned mirrors for mutable contract fields:
+
+- `title_v`, `description_v`, `existing_state_v`, `target_state_v` — each a `VersionedField` with `current`, `version`, `provenance`, `history[]`
+- Flat `title`, `description`, `existing_state`, `target_state` remain for downstream compatibility
+
 ## Known limitations
 
 - Drawing parser uses honest assignment fallbacks when OCR/image not provided

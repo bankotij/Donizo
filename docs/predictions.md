@@ -29,3 +29,7 @@ Predictions recorded **before** first eval run on deterministic text + drawing f
 > **Caveat:** The eval is intentionally narrow and job-specific. It validates this extraction path for the Donizo wine-bar shower case, but it does not prove general renovation understanding. The next useful eval set would include 20–50 varied renovation jobs with contractor-labeled scope fields.
 
 **Where vision/drawing still hurt:** floor area quantities (drawing still fallback dims), drain exact location (photo_02: no visible drain), material quantities — human QS still required.
+
+**Post-hardening (materials + ranking + versioned fields):** Eval remains 12/12 on deterministic path; live multimodal output includes task-level materials and `title_v`/`description_v`/state versioned mirrors.
+
+> **Caveat (repeated):** The eval is intentionally narrow and job-specific. It validates this extraction path for the Donizo wine-bar shower case, but it does not prove general renovation understanding. The next useful eval set would include 20–50 varied renovation jobs with contractor-labeled scope fields.

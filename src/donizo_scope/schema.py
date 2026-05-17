@@ -90,6 +90,8 @@ class ClarifyingQuestion(BaseModel):
     related_field_paths: list[str] = Field(default_factory=list)
     provenance: Provenance
     blocks_pricing: bool = False
+    pricing_impact: str = "medium"
+    rank: int | None = Field(default=None, description="1 = highest priority after sort")
 
     @model_validator(mode="after")
     def must_have_blocks_pricing(self) -> ClarifyingQuestion:
@@ -213,6 +215,11 @@ class ExtractionMetadata(BaseModel):
 class ScopeBrief(BaseModel):
     title: str
     description: str
+    # Versioned mirrors (mutable-field contract); flat fields kept for downstream compatibility
+    title_v: VersionedField[str] | None = None
+    description_v: VersionedField[str] | None = None
+    existing_state_v: VersionedField[SpaceState] | None = None
+    target_state_v: VersionedField[SpaceState] | None = None
     job_category: JobCategory = JobCategory.INTERIOR_WET_ROOM
     site: SiteContext | None = None
     existing_state: SpaceState | None = None

@@ -33,6 +33,7 @@ def test_drawing_photo_disagreement_preserves_conflict():
     ]
     assert len(drain_questions) >= 1
     assert any(q.severity == GapSeverity.MUST_HAVE for q in drain_questions)
+    assert brief.clarifying_questions[0].severity == GapSeverity.MUST_HAVE
 
 
 def test_text_retained_when_conflict():

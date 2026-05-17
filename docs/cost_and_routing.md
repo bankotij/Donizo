@@ -30,13 +30,17 @@
 
 **Run notes:** Initial `ANTHROPIC_VISION_MODEL=claude-sonnet-4-20250514` returned 404; provider now falls back to `claude-sonnet-4-6`. Update local `.env` to match `.env.example` default.
 
-## Screenshots
+## Console screenshots
 
-_Placeholder: Anthropic console usage screenshot — redact API keys._
+**Intentionally not committed.** Provider billing/usage pages often expose account IDs, project names, or session tokens. For this submission, live Anthropic usage is evidenced by:
 
-_Placeholder: OpenAI usage dashboard — redact org tokens._
+- `outputs/scope_brief.json` — `vision_multimodal_v1:anthropic` on photo provenance
+- CLI stdout — `Vision extraction (anthropic): N photo(s) [photo_01, …]`
+- This document’s live-run table
 
-_Placeholder: Google AI Studio Gemini billing — redact project ID._
+Redacted screenshots can be supplied separately on request (PDF/email), with API keys and account identifiers blurred.
+
+_OpenAI / Gemini dashboards were not used in the live run (keys not set)._
 
 ## Anthropic down 4h (peak) — degraded mode
 

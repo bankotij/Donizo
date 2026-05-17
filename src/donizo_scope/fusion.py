@@ -27,6 +27,12 @@ from donizo_scope.schema import (
     DrawingObservation,
     AudioObservation,
 )
+from donizo_scope.fusion_utils import (
+    attach_versioned_fields,
+    build_material_catalog,
+    materials_for_task,
+    rank_clarifying_questions,
+)
 from donizo_scope.provenance import Provenance as Prov
 
 
@@ -163,6 +169,7 @@ def fuse_observations(
                     related_field_paths=["drainage.evacuation_location"],
                     provenance=v.provenance,
                     blocks_pricing=True,
+                    pricing_impact="high",
                 )
             )
             q_idx += 1
@@ -197,6 +204,7 @@ def fuse_observations(
                 related_field_paths=["drainage.evacuation_location"],
                 provenance=drainage.provenance or shower_prov,
                 blocks_pricing=True,
+                pricing_impact="high",
             )
         )
         q_idx += 1
@@ -213,6 +221,21 @@ def fuse_observations(
                 )
             )
             q_idx += 1
+
+    clarifying.append(
+        ClarifyingQuestion(
+            question_id=_q_id("ignore", q_idx),
+            question="Confirm preferred finish/paint color for exposed placo face if not already specified.",
+            severity=GapSeverity.IGNORE,
+            related_field_paths=["partition_wall.material"],
+            provenance=shower_prov,
+            blocks_pricing=False,
+            pricing_impact="low",
+        )
+    )
+    q_idx += 1
+
+    clarifying = rank_clarifying_questions(clarifying)
 
     # Existing / target state
     existing_obs = ["back utility area of Paris wine bar — pre-renovation"]
@@ -247,19 +270,10 @@ def fuse_observations(
         provenance=text.provenance if text else shower_prov,
     )
 
-    materials: list[MaterialEstimate] = []
-    if partition.material:
-        materials.append(
-            MaterialEstimate(
-                material_id="mat_placo",
-                name=partition.material,
-                unit="m²",
-                quantity_estimate=None,
-                quantity_notes="Quantity depends on partition length — confirm on site",
-                provenance=partition.provenance or shower_prov,
-                confidence=0.7,
-            )
-        )
+    material_catalog = build_material_catalog(
+        shower_prov, partition.material if partition else None
+    )
+    materials: list[MaterialEstimate] = list(material_catalog.values())
 
     measurements: list[Measurement] = []
     if drawing:
@@ -314,7 +328,9 @@ def fuse_observations(
         confidence=0.45,
     )
 
-    tasks = _build_tasks(text, shower_spec, partition, drainage, water_heater)
+    tasks = _build_tasks(
+        text, shower_spec, partition, drainage, water_heater, material_catalog
+    )
 
     brief = ScopeBrief(
         title="Création de 2 douches vestiaires — wine bar Paris",
@@ -345,7 +361,7 @@ def fuse_observations(
             fusion_engine_id=FUSION_ENGINE_ID,
         ),
     )
-    return brief
+    return attach_versioned_fields(brief, shower_prov)
 
 
 def _build_tasks(
@@ -354,6 +370,7 @@ def _build_tasks(
     partition: PartitionWallSpec,
     drainage: DrainageSpec,
     water_heater: WaterHeaterSpec,
+    catalog: dict[str, MaterialEstimate],
 ) -> list[Task]:
     prov = text.provenance if text else Prov(
         modality=ModalitySource.INFERENCE,
@@ -371,6 +388,7 @@ def _build_tasks(
                 description=f"Build partial-height partition ({partition.material or 'placo'}, {partition.height_m or '?'}m)",
                 point_a_initial_state="Open utility volume",
                 point_b_final_state=f"Partition ~{partition.height_m}m, not full height",
+                materials=materials_for_task("task_partition", catalog),
                 provenance=prov,
                 confidence=prov.confidence,
                 dependencies=[],
@@ -386,6 +404,7 @@ def _build_tasks(
                 description="Open wall to access existing Ø100 evacuation",
                 point_a_initial_state="Closed wall",
                 point_b_final_state="Opening with access to evacuation stack",
+                materials=materials_for_task("task_wall_opening", catalog),
                 provenance=prov,
                 confidence=prov.confidence,
                 dependencies=["task_partition"],
@@ -401,6 +420,7 @@ def _build_tasks(
                 description=f"Plumbing drainage connection to Ø{drainage.drain_diameter_mm} evacuation",
                 point_a_initial_state="No shower drainage",
                 point_b_final_state="Showers drained to existing evacuation",
+                materials=materials_for_task("task_drain", catalog),
                 provenance=prov,
                 confidence=0.7,
                 dependencies=["task_wall_opening"],
@@ -416,6 +436,7 @@ def _build_tasks(
                 description="Install water heater",
                 point_a_initial_state="No dedicated water heater for showers",
                 point_b_final_state="Water heater installed",
+                materials=materials_for_task("task_wh_install", catalog),
                 provenance=prov,
                 confidence=prov.confidence,
                 dependencies=[],
@@ -431,6 +452,7 @@ def _build_tasks(
                 description="Connect water heater (plumbing + electrical)",
                 point_a_initial_state="Water heater not connected",
                 point_b_final_state="Operational hot water supply for showers",
+                materials=materials_for_task("task_wh_connect", catalog),
                 provenance=prov,
                 confidence=prov.confidence,
                 dependencies=["task_wh_install"],
@@ -446,6 +468,7 @@ def _build_tasks(
                 description=f"Install {shower.shower_count} staff showers",
                 point_a_initial_state="No showers",
                 point_b_final_state=shower.operational_target or f"{shower.shower_count} operational showers",
+                materials=materials_for_task("task_showers", catalog),
                 provenance=prov,
                 confidence=prov.confidence,
                 dependencies=["task_partition", "task_drain"],

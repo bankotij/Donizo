@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from donizo_scope.constants import FUSION_ENGINE_ID
+from donizo_scope.fusion_utils import attach_versioned_fields, rank_clarifying_questions
 from donizo_scope.provenance import GapSeverity, ModalitySource, Provenance
 from donizo_scope.readiness import apply_readiness
 from donizo_scope.schema import (
@@ -116,7 +117,7 @@ def build_facade_scope_brief(
         shower_spec=None,
         facade_scope=facade,
         tasks=tasks,
-        clarifying_questions=questions,
+        clarifying_questions=rank_clarifying_questions(questions),
         regulatory_context=regulatory,
         extraction_metadata=ExtractionMetadata(
             schema_version="0.2.0",
@@ -125,4 +126,4 @@ def build_facade_scope_brief(
             extractors_used=["facade_template_v1"],
         ),
     )
-    return apply_readiness(brief)
+    return apply_readiness(attach_versioned_fields(brief, prov))
