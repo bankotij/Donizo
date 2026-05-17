@@ -6,7 +6,7 @@
 
 **Why it matters:** Pricing engine may use m² from drawing pass-1; silent wrong geometry → wrong quote.
 
-**Regression test:** `test_drawing_fallback_must_not_override_text_height` — given text height 2.0m and fallback 4.0m, fused `partition_wall.height_m` must remain 2.0 and a conflict must exist. (Partially covered by `test_text_retained_when_conflict`; extend with explicit 4.0m fallback case.)
+**Regression test:** `tests/test_weakness_regressions.py::test_drawing_fallback_must_not_override_text_height` — text height 2.0m vs drawing fallback 4.0m; fused height stays 2.0 and `partition_wall.height_m` conflict is recorded.
 
 **Prevention:** Require minimum OCR confidence threshold before measurements enter fusion; block `ready_for_pricing` if drawing-only dimensions lack confidence > 0.8.
 
@@ -16,7 +16,7 @@
 
 **Why it matters:** Downstream may price with 10% TVA while locaux pro / établissement recevant du public may differ.
 
-**Regression test:** `test_commercial_venue_does_not_emit_confident_tva_without_input` — assert `regulatory_context.confidence < 0.6` and no auto-rate when `venue_type` contains "bar".
+**Regression test:** `tests/test_weakness_regressions.py::test_commercial_venue_does_not_emit_confident_tva_without_input` — wine bar venue: `tva_category_rate is None`, `tva_uncertain=True`, `confidence < 0.6`.
 
 **Prevention:** Separate `tva_category_rate` from `tva_hypothesis`; pricing gate should require explicit customer declaration for final quote.
 
@@ -26,6 +26,6 @@
 
 **Why it matters:** Single-photo negative evidence can over-block pricing if other angles would show the stack access point.
 
-**Regression test:** With 5 photos and `max_photos=5`, if any photo has `drain_visible=true`, downgrade conflict severity from must-have to nice-to-have unless all disagree.
+**Regression tests:** `tests/test_weakness_regressions.py::test_vision_drain_quorum_downgrades_when_any_photo_shows_drain` (any `drain_visible=True` → no photo-only must-have drain blocker / no `drainage.visibility` conflict); `test_vision_drain_unanimous_false_keeps_visibility_conflict` (all False → conflict retained).
 
 **Prevention:** Multi-photo quorum before `blocks_pricing=true` on drainage visibility.

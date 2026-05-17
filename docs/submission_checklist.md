@@ -16,6 +16,8 @@
 - [x] `outputs/scope_brief.json` + `outputs/eval_results.json`
 - [x] pytest suite (no live API dependency)
 - [x] Documentation under `docs/` including `MIGRATION.md`, `reasoning_trace.md`, `ai_conversation_history.md`
+- [x] Weakness regression tests in `tests/test_weakness_regressions.py` (executable, not prose-only)
+- [x] Anthropic console screenshot in `docs/screenshots/anthropic-console-usage.png`
 
 ## Manual (your action)
 

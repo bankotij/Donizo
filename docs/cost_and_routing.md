@@ -32,15 +32,19 @@
 
 ## Console screenshots
 
-**Intentionally not committed.** Provider billing/usage pages often expose account IDs, project names, or session tokens. For this submission, live Anthropic usage is evidenced by:
+Anthropic vision calls for this assignment (review/redact account identifiers before external share):
+
+![Anthropic console — vision usage for Donizo extraction run](screenshots/anthropic-console-usage.png)
+
+See also: `docs/screenshots/anthropic-console-usage.png` and `docs/screenshots/README.md`.
+
+Corroborating evidence in repo:
 
 - `outputs/scope_brief.json` — `vision_multimodal_v1:anthropic` on photo provenance
 - CLI stdout — `Vision extraction (anthropic): N photo(s) [photo_01, …]`
-- This document’s live-run table
+- Live-run table above (~€0.02–0.04 per vision call × 2 photos in routine mode)
 
-Redacted screenshots can be supplied separately on request (PDF/email), with API keys and account identifiers blurred.
-
-_OpenAI / Gemini dashboards were not used in the live run (keys not set)._
+_OpenAI / Gemini dashboards: not used in live run (keys not set). Add screenshots under `docs/screenshots/` if you run those providers._
 
 ## Anthropic down 4h (peak) — degraded mode
 

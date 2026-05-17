@@ -40,6 +40,25 @@ def _q_id(prefix: str, idx: int) -> str:
     return f"{prefix}_{idx:03d}"
 
 
+def _vision_drain_visibility_blocks(vision: list[VisionObservation]) -> bool:
+    """
+    Block pricing on photo-only 'no drain visible' only when no photo shows a drain
+    and at least one photo explicitly reports drain_visible=False (multi-photo quorum).
+    """
+    if not vision:
+        return False
+    if any(v.drain_visible is True for v in vision):
+        return False
+    return any(v.drain_visible is False for v in vision)
+
+
+def _is_commercial_venue(site: SiteContext | None) -> bool:
+    if not site or not site.venue_type:
+        return False
+    label = site.venue_type.lower()
+    return any(k in label for k in ("bar", "restaurant", "commerce", "professionnel"))
+
+
 def fuse_observations(
     text: TextObservation | None = None,
     drawing: DrawingObservation | None = None,
@@ -159,41 +178,51 @@ def fuse_observations(
             )
             q_idx += 1
 
-    for v in vision:
-        if v.drain_visible is False:
-            clarifying.append(
-                ClarifyingQuestion(
-                    question_id=_q_id("vision", q_idx),
-                    question=f"Photo {v.photo_id}: no visible floor drain — confirm evacuation path and access.",
-                    severity=GapSeverity.MUST_HAVE,
-                    related_field_paths=["drainage.evacuation_location"],
-                    provenance=v.provenance,
-                    blocks_pricing=True,
-                    pricing_impact="high",
-                )
-            )
-            q_idx += 1
-            if drawing:
-                conflicts.append(
-                    ConflictRecord(
-                        field_path="drainage.visibility",
-                        values=["drawing_hypothesis", "photo_not_visible"],
-                        evidences=[
-                            Evidence(
-                                field_path="drainage.visibility",
-                                value=drawing.pass_two.drain_location_hypothesis,
-                                provenance=drawing.pass_two.provenance,
-                            ),
-                            Evidence(
-                                field_path="drainage.visibility",
-                                value=False,
-                                provenance=v.provenance,
-                            ),
-                        ],
+    site = SiteContext(
+        location_description="Paris wine bar — back utility area",
+        venue_type="wine bar / restaurant",
+        city="Paris",
+        area_description="rear utility / vestiaire zone",
+        provenance=text.provenance if text else shower_prov,
+    )
+
+    if _vision_drain_visibility_blocks(vision):
+        for v in vision:
+            if v.drain_visible is False:
+                clarifying.append(
+                    ClarifyingQuestion(
+                        question_id=_q_id("vision", q_idx),
+                        question=f"Photo {v.photo_id}: no visible floor drain — confirm evacuation path and access.",
+                        severity=GapSeverity.MUST_HAVE,
+                        related_field_paths=["drainage.evacuation_location"],
+                        provenance=v.provenance,
+                        blocks_pricing=True,
                         pricing_impact="high",
-                        resolution_notes="Drawing suggests drain; photo does not confirm — site visit required.",
                     )
                 )
+                q_idx += 1
+        if drawing:
+            false_photo = next(v for v in vision if v.drain_visible is False)
+            conflicts.append(
+                ConflictRecord(
+                    field_path="drainage.visibility",
+                    values=["drawing_hypothesis", "photo_not_visible"],
+                    evidences=[
+                        Evidence(
+                            field_path="drainage.visibility",
+                            value=drawing.pass_two.drain_location_hypothesis,
+                            provenance=drawing.pass_two.provenance,
+                        ),
+                        Evidence(
+                            field_path="drainage.visibility",
+                            value=False,
+                            provenance=false_photo.provenance,
+                        ),
+                    ],
+                    pricing_impact="high",
+                    resolution_notes="Drawing suggests drain; photo does not confirm — site visit required.",
+                )
+            )
 
     if drainage and not drainage.evacuation_location_known:
         clarifying.append(
@@ -262,14 +291,6 @@ def fuse_observations(
         confidence=shower_prov.confidence,
     )
 
-    site = SiteContext(
-        location_description="Paris wine bar — back utility area",
-        venue_type="wine bar / restaurant",
-        city="Paris",
-        area_description="rear utility / vestiaire zone",
-        provenance=text.provenance if text else shower_prov,
-    )
-
     material_catalog = build_material_catalog(
         shower_prov, partition.material if partition else None
     )
@@ -313,9 +334,12 @@ def fuse_observations(
                 )
             )
 
+    commercial_venue = _is_commercial_venue(site)
     regulatory = RegulatoryContext(
-        tva_category_rate=DEFAULT_TVA_RENOVATION_RATE,
-        tva_category_label="TVA rénovation 10% (à confirmer — locaux professionnels)",
+        tva_category_rate=None if commercial_venue else DEFAULT_TVA_RENOVATION_RATE,
+        tva_category_label="TVA rénovation 10% (à confirmer — locaux professionnels)"
+        if not commercial_venue
+        else "TVA à confirmer — locaux professionnels (wine bar)",
         tva_uncertain=True,
         permits_required=[],
         provenance=Prov(

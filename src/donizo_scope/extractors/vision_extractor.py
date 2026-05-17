@@ -318,7 +318,10 @@ class VisionExtractor:
         return results
 
 
-def fixture_vision_observation(photo_id: str = "fixture_photo") -> VisionObservation:
+def fixture_vision_observation(
+    photo_id: str = "fixture_photo",
+    drain_visible: bool | None = False,
+) -> VisionObservation:
     """Test fixture only — not used in production CLI path."""
     return VisionObservation(
         photo_id=photo_id,
@@ -326,7 +329,7 @@ def fixture_vision_observation(photo_id: str = "fixture_photo") -> VisionObserva
         existing_space_type="back utility / storage area",
         wall_surfaces=["stone", "painted plaster"],
         floor_type="tile or sealed concrete — uncertain",
-        drain_visible=False,
+        drain_visible=drain_visible,
         obstructions=["shelving", "equipment"],
         access_constraints=["narrow access via bar back corridor"],
         uncertainties=["drain location not visible in frame"],
