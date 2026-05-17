@@ -1,0 +1,90 @@
+{
+  "job_id": "wine_bar_showers_paris",
+  "notes": "Ground truth for assignment shower job — conservative checks on fused scope brief JSON.",
+  "assertions": [
+    {
+      "id": "shower_count",
+      "field_type": "quantity",
+      "path": "shower_spec.shower_count",
+      "operator": "eq",
+      "expected": 2
+    },
+    {
+      "id": "partition_height",
+      "field_type": "measurement",
+      "path": "partition_wall.height_m",
+      "operator": "eq",
+      "expected": 2.0
+    },
+    {
+      "id": "partition_not_full_height",
+      "field_type": "measurement",
+      "path": "partition_wall.full_height",
+      "operator": "eq",
+      "expected": false
+    },
+    {
+      "id": "drain_diameter",
+      "field_type": "plumbing",
+      "path": "drainage.drain_diameter_mm",
+      "operator": "eq",
+      "expected": 100
+    },
+    {
+      "id": "water_heater_install",
+      "field_type": "plumbing",
+      "path": "water_heater.installation_required",
+      "operator": "eq",
+      "expected": true
+    },
+    {
+      "id": "water_heater_connect",
+      "field_type": "plumbing",
+      "path": "water_heater.connection_required",
+      "operator": "eq",
+      "expected": true
+    },
+    {
+      "id": "job_type",
+      "field_type": "classification",
+      "path": "shower_spec.job_type_label",
+      "operator": "contains",
+      "expected": ["vestiaires", "staff"]
+    },
+    {
+      "id": "wall_opening",
+      "field_type": "structural",
+      "path": "drainage.wall_opening_required",
+      "operator": "eq",
+      "expected": true
+    },
+    {
+      "id": "material_placo",
+      "field_type": "materials",
+      "path": "materials",
+      "operator": "includes_material",
+      "expected": ["placo", "plasterboard"]
+    },
+    {
+      "id": "drainage_question",
+      "field_type": "questions",
+      "path": "clarifying_questions",
+      "operator": "question_contains",
+      "expected": ["drain", "évacuation", "evacuation"]
+    },
+    {
+      "id": "tva_category",
+      "field_type": "regulatory",
+      "path": "regulatory_context",
+      "operator": "tva_or_uncertain",
+      "expected": 0.1
+    },
+    {
+      "id": "target_two_showers",
+      "field_type": "target_state",
+      "path": "target_state",
+      "operator": "target_includes_showers",
+      "expected": true
+    }
+  ]
+}
