@@ -79,6 +79,16 @@ Demo audio:
 DONIZO_DEMO_AUDIO=true python -m donizo_scope.cli run --input data/input --output outputs/scope_brief.json
 ```
 
+## Printable scope review
+
+Turn a scope brief into a portable review for the estimator. The report puts blocking questions first, shows the source attached to each task and recomputes the readiness criteria from the supplied brief. It loads no scripts or external resources.
+
+```bash
+python -m donizo_scope.cli report --scope outputs/scope_brief.json --output outputs/scope-review.html
+```
+
+Open the HTML locally or print it to PDF. Text from the input is escaped before rendering.
+
 ## Versioned fields
 
 `ScopeBrief` includes parallel versioned mirrors for mutable contract fields:

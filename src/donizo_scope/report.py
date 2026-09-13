@@ -1,0 +1,14 @@
+"""Portable, script-free scope review for estimators and project owners."""
+from html import escape
+from donizo_scope.schema import ScopeBrief
+from donizo_scope.readiness import evaluate_pricing_readiness
+
+
+def render_report(brief: ScopeBrief) -> str:
+    """Recompute readiness from the current brief; never trust a stale saved verdict."""
+    gate = evaluate_pricing_readiness(brief)
+    e = lambda value: escape(str(value), quote=True)
+    criteria = ''.join(f'<tr><td>{e(c.description)}</td><td>{"PASS" if c.passed else "REVIEW"}</td><td>{e(c.details or "")}</td></tr>' for c in gate.criteria)
+    questions = ''.join(f'<li><strong>{e(q.question)}</strong><p>{"Blocks final pricing" if q.blocks_pricing else "Clarification"} · {e(q.provenance.capture_id)}</p></li>' for q in sorted(brief.clarifying_questions, key=lambda q: (not q.blocks_pricing, q.rank if q.rank is not None else 9999)))
+    tasks = ''.join(f'<article><h3>{e(t.description)}</h3><p>{e(t.point_a_initial_state)} → {e(t.point_b_final_state)}</p><small>Evidence: {e(t.provenance.capture_id)} · {e(t.provenance.extractor_id)}</small></article>' for t in brief.tasks)
+    return f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>{e(brief.title)} — Scope review</title><style>body{{font:17px/1.65 system-ui;background:#f5f1e8;color:#252b2b;margin:auto;max-width:1040px;padding:40px 24px}}h1{{font:clamp(30px,5vw,56px)/1.08 Georgia;max-width:800px}}h2{{margin-top:48px}}header{{border-bottom:3px solid #263e37;padding-bottom:28px}}.status{{background:#263e37;color:white;padding:16px 20px}}article,li{{border-top:1px solid #ccc4b5;padding:16px 0}}li p{{margin:4px 0}}small{{color:#455850}}table{{width:100%;border-collapse:collapse}}td,th{{text-align:left;padding:12px;border-bottom:1px solid #ccc4b5}}.table{{overflow:auto}}footer{{margin-top:48px;border-top:1px solid;padding-top:16px}}@media print{{body{{background:white;padding:0;font-size:11pt}}article,li,tr{{break-inside:avoid}}}}</style><header><p>DONIZO / SCOPE REVIEW</p><h1>{e(brief.title)}</h1><p>{e(brief.description)}</p></header><main><h2>Pricing decision</h2><p class="status">{e(gate.explanation)}</p><h2>Questions to resolve</h2><ol>{questions or '<li>No clarifying questions recorded.</li>'}</ol><h2>Work and evidence</h2>{tasks or '<p>No tasks recorded.</p>'}<h2>Readiness criteria</h2><div class="table"><table><thead><tr><th>Criterion</th><th>Status</th><th>Details</th></tr></thead><tbody>{criteria}</tbody></table></div></main><footer>Generated from the supplied scope brief. Source assertions still require review; this document is not a quote. No external resources or scripts are loaded.</footer></html>'''

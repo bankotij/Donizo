@@ -133,5 +133,19 @@ def run_evaluation(
         typer.echo(f"Failed: {', '.join(result['failed_assertions'])}")
 
 
+@app.command("report")
+def export_report(
+    scope: Path = typer.Option(..., "--scope", help="Validated scope brief JSON"),
+    output: Path = typer.Option(..., "--output", help="Standalone HTML report"),
+) -> None:
+    """Export a printable review with evidence and unresolved pricing questions."""
+    from donizo_scope.schema import ScopeBrief
+    from donizo_scope.report import render_report
+    brief = ScopeBrief.model_validate_json(scope.read_text(encoding="utf-8"))
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(render_report(brief), encoding="utf-8")
+    typer.echo(f"Wrote {output}")
+
+
 if __name__ == "__main__":
     app()
