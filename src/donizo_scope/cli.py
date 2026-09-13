@@ -57,7 +57,9 @@ def run_extraction(
     photos_dir = input_dir / "photos"
     max_photos = int(os.environ.get("DONIZO_VISION_MAX_PHOTOS", "2"))
     use_vision = any(
-        photos_dir.glob(ext) for ext in ("*.jpg", "*.jpeg", "*.png", "*.webp")
+        path.is_file()
+        for ext in ("*.jpg", "*.jpeg", "*.png", "*.webp")
+        for path in photos_dir.glob(ext)
     )
     if use_vision:
         try:

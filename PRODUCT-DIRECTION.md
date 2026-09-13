@@ -2,7 +2,7 @@
 
 ## Current evidence
 
-Printable scope review now implemented; 21 tests pass.
+Printable scope review now implemented; 22 tests pass.
 
 ## Next product increment — planned
 

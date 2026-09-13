@@ -21,3 +21,20 @@ def test_report_recomputes_stale_readiness():
     report = render_report(brief)
     assert 'OLD VERDICT' not in report
     assert 'Not ready' in report
+
+
+def test_text_only_cli_skips_vision_without_constructing_provider(tmp_path, monkeypatch):
+    from typer.testing import CliRunner
+    from donizo_scope.cli import app
+    import donizo_scope.cli as cli
+    source = Path(__file__).parents[1] / "data/input/customer_text_fr.txt"
+    (tmp_path / "customer_text_fr.txt").write_text(source.read_text())
+    calls = []
+    def unexpected_provider(**kwargs):
+        calls.append(kwargs)
+        raise AssertionError("Vision must not start without images")
+    monkeypatch.setattr(cli, "VisionExtractor", unexpected_provider)
+    result = CliRunner().invoke(app, ["run", "--input", str(tmp_path), "--output", str(tmp_path / "brief.json")])
+    assert result.exit_code == 0, result.output
+    assert not calls
+    assert "No photos found" in result.output
