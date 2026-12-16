@@ -1,6 +1,14 @@
-# Donizo Scope Modeling
+# Donizo
 
-Production-minded **multimodal scope extraction** for French renovation jobs: customer text, hand drawings, site photos, and (future) audio → typed **`ScopeBrief`** JSON with provenance, confidence, conflicts, and a pricing-readiness gate for downstream quoting.
+Donizo turns French renovation requests, drawings and optional site photos into a brief an estimator can review. Each item keeps a link to its source. When two inputs disagree, the brief records the conflict so the estimator can follow up.
+
+[Read the sample brief](./outputs/scope_brief.json) · [Check the 12 evaluation results](./outputs/eval_results.json) · [Inspect the pricing rules](./src/donizo_scope/readiness.py)
+
+## Why the sample needs a site check
+
+The customer wants two showers. The notes mention a 100 mm drain connection, but a site photo shows no visible floor drain. The estimator can prepare a preliminary estimate. A final quote still depends on confirming the connection point and how to access it.
+
+The sample passes all 12 extraction checks. Two questions still block pricing. The [fusion step](./src/donizo_scope/fusion.py) keeps the evidence for both so the next person can see why the job is on hold.
 
 ## Architecture
 
@@ -32,7 +40,7 @@ data/input/          CLI (run)           outputs/
 python -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
-cp .env.example .env   # optional: vision keys
+# Optional for vision providers only: copy .env.example to .env and add your keys
 ```
 
 Optional vision providers:
@@ -56,7 +64,7 @@ pip install -e ".[providers]"
 | `DONIZO_VISION_MULTI_PROVIDER` | `true` (default): run **every** provider that has a key on each photo |
 | `DONIZO_VISION_PROVIDER` | Force one provider (`anthropic` / `openai` / `gemini`); disables multi |
 
-**Without keys:** text + drawing fusion runs; vision skipped with warning.
+Without provider keys, the CLI combines text and drawing inputs and skips vision.
 
 ## Commands
 
@@ -98,29 +106,13 @@ Open the HTML locally or print it to PDF. Text from the input is escaped before 
 
 ## Known limitations
 
-- Drawing parser uses honest assignment fallbacks when OCR/image not provided
-- TVA 10% flagged uncertain for commercial wine bar
+- The drawing parser falls back to sample assumptions when OCR or an image is missing.
+- The sample flags the applicable VAT rate for review.
 - Material quantities not computed without site dimensions
 - Vision requires photos in `data/input/photos/` and provider keys
 
-## Submission checklist
+## Further reading
 
-- [x] Git repo with milestone commits (see `git log`)
-- [x] Pydantic schema with provenance + readiness
-- [x] Deterministic French text extractor
-- [x] Two-pass drawing parser
-- [x] Vision provider interfaces (real SDK calls)
-- [x] Audio scaffold with injectable transcriber
-- [x] Fusion + pricing readiness
-- [x] Eval harness + ground truth (12 assertions)
-- [x] pytest (8 tests)
-- [x] `outputs/scope_brief.json` + `eval_results.json`
-- [x] Docs in `docs/` including `MIGRATION.md`
-- [ ] Copy assignment photos/drawing into `data/input/` (reviewer)
-- [ ] Run vision with your API keys locally (optional)
-
-## Documentation
-
-Assignment docs in `docs/`:
-
-`predictions.md`, `weaknesses.md`, `MIGRATION.md`, `reasoning_trace.md`, `tradeoff_sliders.md`, `regulatory_citations.md`, `adversarial_cases.md`, `failure_modes.md`, `cost_and_routing.md`, `code_ownership.md`, `hire_2.md`, `rollout.md`, `whats_missing.md`, `ai_conversation_history.md`
+- [Failure modes](./docs/failure_modes.md) and [adversarial cases](./docs/adversarial_cases.md)
+- [Schema migration](./docs/MIGRATION.md) and [cost routing](./docs/cost_and_routing.md)
+- [Design notes](./docs/) and [original project brief](./Donizo_Scope_Modeling_Engineer_Test.pdf)
